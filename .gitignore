@@ -18,6 +18,9 @@ coverage
 # Turbo
 .turbo
 
+# Isolated agent workspaces
+.worktrees/
+
 # Vercel
 .vercel
 
