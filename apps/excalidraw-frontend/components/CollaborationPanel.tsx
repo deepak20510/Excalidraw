@@ -103,16 +103,16 @@ export const CollaborationPanel = memo(function CollaborationPanel({
   const myRole = memberRoles[currentUserId] ?? "editor";
 
   return (
-    <div className="fixed top-4 right-4 z-50 w-72 animate-in fade-in slide-in-from-top-4 duration-300">
+    <div className="fixed top-4 right-4 z-50 w-72 max-w-[calc(100vw-2rem)]">
       {/* Header card */}
-      <div className="bg-zinc-900/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+      <div className="bg-[#11141c]/95 border border-white/10 rounded-xl shadow-2xl overflow-hidden">
         {/* Top bar */}
         <div
           className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/5 transition-colors select-none"
           onClick={() => setExpanded((v) => !v)}
         >
           <div className="flex items-center gap-2.5">
-            <div className="bg-gradient-to-tr from-indigo-500 to-purple-600 p-1.5 rounded-lg">
+            <div className="bg-[#2f6fed] p-1.5 rounded-md">
               <Users size={13} className="text-white" />
             </div>
             <div>
@@ -180,7 +180,7 @@ export const CollaborationPanel = memo(function CollaborationPanel({
                 key={m.userId}
                 title={`Follow ${m.name}`}
                 onClick={() => onFollowUser(m.userId)}
-                className={`w-7 h-7 rounded-full bg-gradient-to-br ${getAvatarColor(m.userId)} flex items-center justify-center text-[10px] font-bold text-white shadow-lg border-2 border-zinc-900 hover:scale-110 transition-transform -ml-1 first:ml-0`}
+                className={`w-7 h-7 rounded-full bg-[#2f6fed] ${getAvatarColor(m.userId)} flex items-center justify-center text-[10px] font-bold text-white border-2 border-[#11141c] hover:brightness-110 transition-[filter] -ml-1 first:ml-0`}
               >
                 {getInitials(m.name)}
               </button>
@@ -218,7 +218,7 @@ export const CollaborationPanel = memo(function CollaborationPanel({
                         {/* Avatar */}
                         <div className="relative flex-shrink-0">
                           <div
-                            className={`w-8 h-8 rounded-full bg-gradient-to-br ${getAvatarColor(member.userId)} flex items-center justify-center text-[11px] font-bold text-white shadow-md`}
+                            className={`w-8 h-8 rounded-full bg-[#2f6fed] ${getAvatarColor(member.userId)} flex items-center justify-center text-[11px] font-bold text-white`}
                           >
                             {getInitials(member.name)}
                           </div>

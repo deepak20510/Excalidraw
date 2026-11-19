@@ -75,10 +75,10 @@ export function AnimatedSplash({ isReady, connectionError, onFinish }: AnimatedS
 
     // Style helper options
     const rectOptions = { stroke: "#818cf8", strokeWidth: 2.5, roughness: 1.2, fillStyle: "solid" };
-    const circleOptions = { stroke: "#f472b6", strokeWidth: 2.5, roughness: 1.5 };
-    const arrowOptions = { stroke: "#fbbf24", strokeWidth: 2.5, roughness: 1.0 };
-    const scribbleOptions = { stroke: "#10b981", strokeWidth: 2.2, roughness: 1.8 };
-    const textUnderlineOptions = { stroke: "#a78bfa", strokeWidth: 2.0, roughness: 1.4 };
+    const circleOptions = { stroke: "#75a7ff", strokeWidth: 2.5, roughness: 1.5 };
+    const arrowOptions = { stroke: "#a3a9b8", strokeWidth: 2.5, roughness: 1.0 };
+    const scribbleOptions = { stroke: "#2f6fed", strokeWidth: 2.2, roughness: 1.8 };
+    const textUnderlineOptions = { stroke: "#75a7ff", strokeWidth: 2.0, roughness: 1.4 };
 
     // --- STAGE 0: RECTANGLE (Client Block) ---
     if (stage >= 0) {
@@ -246,8 +246,7 @@ export function AnimatedSplash({ isReady, connectionError, onFinish }: AnimatedS
         overflow: "hidden",
       }}
     >
-      {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[100px] pointer-events-none" />
+      <div className="absolute inset-0 draft-grid opacity-40 pointer-events-none" />
 
       <div
         style={{

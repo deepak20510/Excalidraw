@@ -445,7 +445,7 @@ export function Canvas({
       />
 
       {/* Minimap */}
-      <div className="fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-zinc-950/80 backdrop-blur-xl transition-all duration-200 hover:border-white/20">
+      <div className="fixed bottom-4 right-4 z-40 rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#11141c]/95 hover:border-white/20">
         <canvas
           ref={minimapRef}
           width={200}
@@ -494,12 +494,12 @@ export function Canvas({
 
       {/* Left-Side Properties Panel (Animates in when a shape is selected, only when can draw) */}
       {selectedShape && canDraw && (
-        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto bg-zinc-900/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 text-white shadow-2xl z-40 flex flex-col gap-4 animate-in fade-in slide-in-from-left-4 duration-200">
+        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto bg-[#11141c]/95 border border-white/10 rounded-xl p-4 text-white shadow-2xl z-40 flex flex-col gap-4">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+              <span className="w-2 h-2 rounded-full bg-[#2f6fed]" />
+              <h3 className="text-xs font-medium text-zinc-300">
                 Shape Properties
               </h3>
             </div>
@@ -788,8 +788,8 @@ const Topbar = memo(function Topbar({
   canDraw: boolean;
 }) {
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-top-4 duration-300">
-      <div className="flex items-center gap-1 p-1.5 rounded-2xl bg-zinc-900/90 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-black/80">
+    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
+      <div className="flex items-center gap-1 p-1.5 rounded-xl bg-[#11141c]/95 border border-white/10 shadow-2xl shadow-black/50">
         {/* Selection & Pan — always available */}
         <IconButton
           onClick={() => setSelectedTool("select")}
@@ -920,7 +920,7 @@ const ZoomControls = memo(function ZoomControls({
   onFitToScreen: () => void;
 }) {
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 bg-zinc-900/90 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl">
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 bg-[#11141c]/95 border border-white/10 rounded-xl shadow-2xl">
       <button
         title="Zoom out"
         onClick={onZoomOut}

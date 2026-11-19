@@ -209,11 +209,10 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   if (!socket) {
     return (
       <div className="w-screen h-screen flex justify-center items-center bg-[#09090b] text-slate-100 font-sans relative overflow-hidden select-none">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
+        <div className="absolute inset-0 draft-grid opacity-60 pointer-events-none" />
 
-        <div className="relative p-8 bg-zinc-900/95 border border-white/10 rounded-3xl shadow-2xl backdrop-blur-2xl flex flex-col items-center gap-5 text-center max-w-md mx-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-3 rounded-2xl shadow-lg shadow-indigo-500/30">
+        <div className="relative p-8 bg-[#11141c]/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col items-center gap-5 text-center max-w-md mx-4">
+          <div className="bg-[#2f6fed] p-3 rounded-xl">
             <PencilLine className="w-6 h-6 text-white" />
           </div>
 
@@ -269,7 +268,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   return (
     <div className="relative w-full h-full">
       {conn.status === "reconnecting" && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/90 text-zinc-900 font-semibold text-xs shadow-lg backdrop-blur-md animate-pulse">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-1.5 rounded-lg bg-amber-400 text-zinc-950 font-medium text-xs shadow-lg">
           <WifiOff className="w-3.5 h-3.5" />
           <span>Reconnecting to room... (Canvas is accessible)</span>
         </div>

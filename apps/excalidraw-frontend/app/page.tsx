@@ -3,7 +3,6 @@
 import React, { useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
-  Sparkles,
   PencilLine,
   Share2,
   Layers,
@@ -14,7 +13,6 @@ import {
   RectangleHorizontalIcon,
   Palette,
   CheckCircle2,
-  ChevronRight,
   Download,
   Hand,
   Type,
@@ -113,20 +111,18 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 font-sans selection:bg-indigo-500/30 overflow-x-hidden relative">
+    <div className="min-h-screen bg-[#0b0d14] text-slate-100 font-sans selection:bg-blue-500/30 overflow-x-hidden relative">
       {/* Dynamic Background Mesh & Ambient Glows */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293710_1px,transparent_1px),linear-gradient(to_bottom,#1f293710_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-40 right-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute inset-0 draft-grid opacity-60 pointer-events-none" />
 
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 backdrop-blur-2xl border-b border-white/[0.08] bg-[#030712]/70 px-6 py-4 transition-all duration-300">
+      <nav className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0b0d14]/95 px-5 sm:px-8 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 font-bold text-xl tracking-tight group cursor-pointer">
-            <div className="bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-2 rounded-xl shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
+            <div className="bg-[#2f6fed] p-2 rounded-lg transition-colors group-hover:bg-[#3c7cf4]">
               <PencilLine className="w-5 h-5 text-white" />
             </div>
-            <span className="bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent font-black tracking-tight text-2xl">
+            <span className="text-slate-100 font-semibold tracking-tight text-2xl">
               DraftBoard
             </span>
           </Link>
@@ -159,7 +155,6 @@ export default function LandingPage() {
                   onClick={() => setRoomInput({ phase: "idle" })}
                   className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all cursor-pointer"
                 >
-                  <Sparkles size={14} />
                   <span>My Rooms</span>
                 </button>
                 <button
@@ -194,40 +189,30 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <header className="relative max-w-7xl mx-auto px-6 pt-24 pb-16 text-center">
-        {/* Release Pill Badge */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-xs font-semibold text-indigo-300 mb-8 backdrop-blur-xl shadow-lg shadow-indigo-500/10">
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-          </span>
-          <span>DraftBoard 2.0 • Ultra-Fluid Vector Canvas Engine</span>
-          <ChevronRight size={14} className="text-indigo-400" />
-        </div>
+      <header className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 text-left">
+        <p className="text-xs font-mono text-[#75a7ff] mb-5">COLLABORATIVE DRAFTING SURFACE</p>
 
-        <h1 className="text-5xl sm:text-7xl font-black tracking-tight text-white max-w-5xl mx-auto leading-[1.08]">
-          Where raw imagination becomes <br />
-          <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent drop-shadow-lg">
-            interactive vector art.
-          </span>
+        <h1 className="text-5xl sm:text-6xl font-medium tracking-tight text-white max-w-3xl leading-[1.04]">
+          Sketch the thinking that becomes
+          <span className="text-[#75a7ff]"> shared direction</span>
         </h1>
 
-        <p className="mt-8 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto font-normal leading-relaxed">
-          An unbound collaborative whiteboard with hand-drawn RoughJS styling, a floating center-top toolbar, live WebSocket sync, and instant PNG export.
+        <p className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl font-normal leading-relaxed">
+          Draft diagrams, share the room, and keep every idea connected on a real-time canvas built for teams.
         </p>
 
         {roomInput.phase === "hidden" ? (
-          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-start items-stretch sm:items-center">
             <button
               onClick={handleStartWhiteboarding}
-              className="w-full sm:w-auto flex items-center justify-center gap-2.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-base px-8 py-4 rounded-2xl transition-all shadow-xl shadow-indigo-500/25 active:scale-[0.98] cursor-pointer"
+              className="draft-control w-full sm:w-auto flex items-center justify-center gap-2.5 bg-[#2f6fed] hover:bg-[#3c7cf4] text-white font-medium text-base px-6 py-3 cursor-pointer"
             >
               <span>Launch Whiteboard</span>
               <ArrowRight className="w-5 h-5" />
             </button>
             <a
               href="#features"
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 text-slate-200 font-semibold text-base px-8 py-4 rounded-2xl transition-all backdrop-blur-md cursor-pointer"
+              className="draft-control w-full sm:w-auto flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-200 font-medium text-base px-6 py-3 cursor-pointer"
             >
               Explore Features
             </a>
@@ -265,8 +250,7 @@ export default function LandingPage() {
         )}
 
         {/* Interactive App Preview Mockup */}
-        <div id="workspace" className="mt-20 relative rounded-3xl border border-white/10 bg-zinc-950/60 p-4 shadow-2xl backdrop-blur-2xl overflow-hidden max-w-6xl mx-auto">
-          <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/[0.04] via-transparent to-purple-500/[0.04] pointer-events-none" />
+        <div id="workspace" className="mt-16 relative rounded-2xl border border-white/10 bg-[#11141c] p-3 sm:p-4 shadow-2xl overflow-hidden max-w-6xl mx-auto">
 
           {/* Browser Window Bar */}
           <div className="flex items-center justify-between pb-3 px-3 border-b border-white/10 mb-3">

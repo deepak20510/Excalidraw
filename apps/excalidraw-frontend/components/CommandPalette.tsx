@@ -240,7 +240,7 @@ export function CommandPalette({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-lg bg-[#11141c] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
         {/* Search input */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
           <Search size={15} className="text-zinc-500 flex-shrink-0" />
@@ -268,7 +268,7 @@ export function CommandPalette({
               const groupCommands = filtered.filter((c) => c.group === group);
               return (
                 <div key={group}>
-                  <p className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-600">
+                  <p className="px-4 py-2 text-[10px] font-medium text-zinc-500">
                     {group}
                   </p>
                   {groupCommands.map((cmd) => {

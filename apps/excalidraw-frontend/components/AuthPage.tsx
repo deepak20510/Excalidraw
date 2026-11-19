@@ -71,15 +71,12 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
   };
 
   return (
-    <div className="w-screen h-screen flex justify-center items-center bg-[#030712] text-slate-100 font-sans relative overflow-hidden select-none">
-      {/* Decorative Grid & Dynamic Radial Glows */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293710_1px,transparent_1px),linear-gradient(to_bottom,#1f293710_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-      <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-indigo-600/15 rounded-full blur-[140px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/3 w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[140px] pointer-events-none animate-pulse" />
+    <div className="w-screen min-h-screen flex justify-center items-center bg-[#0b0d14] text-slate-100 font-sans relative overflow-hidden selection:bg-blue-500/30 px-4 py-8">
+      <div className="absolute inset-0 draft-grid opacity-70 pointer-events-none" />
 
       {/* Auth Card Container */}
-      <div className="relative w-full max-w-md mx-4 p-8 bg-zinc-900/80 border border-white/10 rounded-3xl shadow-2xl backdrop-blur-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-300">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" />
+      <div className="relative w-full max-w-md p-6 sm:p-8 draft-surface rounded-2xl overflow-hidden">
+        <div className="absolute top-0 left-0 h-1 w-20 bg-[#2f6fed]" />
 
         {/* Logo Header */}
         <div className="text-center mb-8">
@@ -87,15 +84,15 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
             href="/"
             className="inline-flex items-center gap-2.5 font-bold text-xl tracking-tight mb-4 group cursor-pointer"
           >
-            <div className="bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-2 rounded-xl shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
+            <div className="bg-[#2f6fed] p-2 rounded-lg transition-colors group-hover:bg-[#3c7cf4]">
               <PencilLine className="w-5 h-5 text-white" />
             </div>
-            <span className="bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent font-black tracking-tight text-2xl">
+            <span className="text-slate-100 font-semibold tracking-tight text-2xl">
               DraftBoard
             </span>
           </Link>
-          <h2 className="text-2xl font-black tracking-tight text-white mt-1">
-            {isSignin ? "Welcome Back" : "Create Account"}
+          <h2 className="text-2xl font-medium tracking-tight text-white mt-1">
+            {isSignin ? "Sign in to DraftBoard" : "Create your DraftBoard account"}
           </h2>
           <p className="mt-1.5 text-xs text-zinc-400 font-normal">
             {isSignin
@@ -105,12 +102,12 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
         </div>
 
         {/* Form Switcher Tabs */}
-        <div className="flex bg-zinc-950/80 p-1 rounded-2xl border border-white/5 mb-6 text-xs font-semibold">
+        <div className="flex bg-black/20 p-1 rounded-xl border border-white/5 mb-6 text-xs font-medium">
           <Link
             href="/signin"
-            className={`flex-1 py-2 rounded-xl text-center transition-all ${
+            className={`flex-1 py-2 rounded-lg text-center transition-colors ${
               isSignin
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 font-bold"
+                ? "bg-[#2f6fed] text-white font-medium"
                 : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
@@ -118,9 +115,9 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
           </Link>
           <Link
             href="/signup"
-            className={`flex-1 py-2 rounded-xl text-center transition-all ${
+            className={`flex-1 py-2 rounded-lg text-center transition-colors ${
               !isSignin
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/20 font-bold"
+                ? "bg-[#2f6fed] text-white font-medium"
                 : "text-zinc-400 hover:text-zinc-200"
             }`}
           >
@@ -195,7 +192,7 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
           <button
             onClick={() => handleSubmit()}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 mt-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold py-3.5 px-4 rounded-2xl transition-all shadow-xl shadow-indigo-500/20 active:scale-[0.98] text-sm cursor-pointer disabled:opacity-50"
+            className="draft-control w-full flex items-center justify-center gap-2 mt-2 bg-[#2f6fed] hover:bg-[#3c7cf4] text-white font-medium py-3.5 px-4 text-sm cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center gap-2">
