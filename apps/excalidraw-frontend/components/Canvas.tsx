@@ -18,7 +18,6 @@ import {
   Plus,
   RectangleHorizontalIcon,
   Redo2,
-  Trash2,
   Type,
   Undo2,
   Lock,
@@ -390,7 +389,7 @@ export function Canvas({
   const canDraw = permission === 'admin' || permission === 'editor';
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative bg-[#09090b] select-none font-sans">
+    <div className="h-screen w-screen overflow-hidden relative bg-[#07080c] select-none font-sans">
       {/* Base Layer: Committed RoughJS Shapes & Canvas Background */}
       <canvas
         ref={canvasRef}
@@ -408,20 +407,20 @@ export function Canvas({
 
       {/* View-Only / Locked overlay banner */}
       {!canDraw && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-semibold px-4 py-2 rounded-full backdrop-blur-xl shadow-lg animate-in fade-in slide-in-from-top-2 duration-300">
-          <Lock size={12} />
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 draft-surface border-[#e5484d]/30 text-[#f2efe9] text-xs font-medium px-4 py-2 rounded-lg">
+          <Lock size={14} strokeWidth={1.5} className="text-[#e5484d]" />
           <span>
-            {permission === 'locked_viewer'
+            {permission === "locked_viewer"
               ? "Canvas is locked by admin — read-only mode"
-              : "You are currently in Viewer mode"}
+              : "Viewer mode"}
           </span>
           {!isAdmin && (
             <button
               onClick={handleSendPermissionRequest}
               disabled={permission === "viewer_requested"}
-              className="bg-indigo-500/30 hover:bg-indigo-500/50 text-indigo-200 border border-indigo-500/40 text-[11px] px-2.5 py-1 rounded-full transition-colors font-bold disabled:opacity-50"
+              className="bg-[#3b76f6] hover:bg-[#4d85f8] text-white text-xs px-2.5 py-1 rounded-md transition-colors font-medium disabled:opacity-50 cursor-pointer"
             >
-              {permission === "viewer_requested" ? "Request Pending..." : "Ask for Permission"}
+              {permission === "viewer_requested" ? "Request pending" : "Ask for permission"}
             </button>
           )}
         </div>
@@ -445,7 +444,7 @@ export function Canvas({
       />
 
       {/* Minimap */}
-      <div className="fixed bottom-4 right-4 z-40 rounded-xl overflow-hidden border border-white/10 shadow-2xl bg-[#11141c]/95 hover:border-white/20">
+      <div className="fixed bottom-4 right-4 z-40 rounded-xl overflow-hidden draft-surface hover:border-white/[0.16] transition-colors">
         <canvas
           ref={minimapRef}
           width={200}
@@ -492,38 +491,38 @@ export function Canvas({
         onCreateRoom={handleCreateRoom}
       />
 
-      {/* Left-Side Properties Panel (Animates in when a shape is selected, only when can draw) */}
+      {/* Left-Side Properties Panel */}
       {selectedShape && canDraw && (
-        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto bg-[#11141c]/95 border border-white/10 rounded-xl p-4 text-white shadow-2xl z-40 flex flex-col gap-4">
+        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#2f6fed]" />
-              <h3 className="text-xs font-medium text-zinc-300">
-                Shape Properties
+              <span className="w-2 h-2 rounded-full bg-[#3b76f6]" />
+              <h3 className="text-sm font-medium text-[#f2efe9]">
+                Shape properties
               </h3>
             </div>
-            <span className="text-[10px] font-mono font-semibold uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full">
+            <span className="text-xs font-mono capitalize bg-[#3b76f6]/15 text-[#7eb0ff] border border-[#3b76f6]/30 px-2 py-0.5 rounded-md">
               {selectedShape.type}
             </span>
           </div>
 
           {/* Stroke Color (10 Swatches + Custom Picker) */}
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold text-zinc-400">
-              Stroke Color
+            <span className="text-xs font-medium text-[#9ea4b3]">
+              Stroke color
             </span>
-            <div className="grid grid-cols-6 gap-1.5 items-center">
+            <div className="grid grid-cols-6 gap-2 items-center">
               {STROKE_PRESETS.map((c) => (
                 <button
                   key={c}
                   onClick={() =>
                     game?.updateSelectedShapeStyle({ strokeColor: c })
                   }
-                  className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 flex items-center justify-center ${
+                  className={`w-6 h-6 rounded-full border transition-colors flex items-center justify-center cursor-pointer ${
                     (selectedShape.style?.strokeColor || "#ffffff") === c
-                      ? "ring-2 ring-indigo-500 scale-110 border-white"
-                      : "border-white/20"
+                      ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white"
+                      : "border-white/20 hover:border-white/40"
                   }`}
                   style={{ backgroundColor: c }}
                   title={c}
@@ -531,9 +530,10 @@ export function Canvas({
               ))}
               {/* Custom Color Input */}
               <label
-                className="w-6 h-6 rounded-full border border-white/20 cursor-pointer overflow-hidden relative flex items-center justify-center bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 hover:scale-110 transition-transform"
-                title="Custom color"
+                className="w-6 h-6 rounded-full border border-white/20 bg-[#181b24] hover:border-white/40 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
+                title="Custom stroke color"
               >
+                <Plus size={12} strokeWidth={1.5} className="text-[#9ea4b3] pointer-events-none" />
                 <input
                   type="color"
                   value={selectedShape.style?.strokeColor || "#ffffff"}
@@ -550,24 +550,24 @@ export function Canvas({
 
           {/* Fill Color + Custom Picker */}
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold text-zinc-400">
-              Fill Color
+            <span className="text-xs font-medium text-[#9ea4b3]">
+              Fill color
             </span>
-            <div className="grid grid-cols-7 gap-1.5 items-center">
+            <div className="grid grid-cols-7 gap-2 items-center">
               {/* Transparent */}
               <button
                 onClick={() =>
                   game?.updateSelectedShapeStyle({ fillColor: "transparent" })
                 }
-                className={`w-6 h-6 rounded-full border relative overflow-hidden transition-transform hover:scale-110 ${
+                className={`w-6 h-6 rounded-full border relative overflow-hidden transition-colors cursor-pointer ${
                   (selectedShape.style?.fillColor || "transparent") ===
                   "transparent"
-                    ? "ring-2 ring-indigo-500 scale-110 border-white"
-                    : "border-white/20 bg-zinc-800"
+                    ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white bg-[#181b24]"
+                    : "border-white/20 bg-[#181b24] hover:border-white/40"
                 }`}
                 title="Transparent fill"
               >
-                <div className="absolute inset-0 bg-red-500/80 w-full h-[2px] top-1/2 -translate-y-1/2 rotate-45" />
+                <div className="absolute inset-0 bg-[#e5484d]/80 w-full h-0.5 top-1/2 -translate-y-1/2 rotate-45" />
               </button>
 
               {FILL_PRESETS.map((c) => (
@@ -576,10 +576,10 @@ export function Canvas({
                   onClick={() =>
                     game?.updateSelectedShapeStyle({ fillColor: c })
                   }
-                  className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 ${
+                  className={`w-6 h-6 rounded-full border transition-colors cursor-pointer ${
                     (selectedShape.style?.fillColor || "transparent") === c
-                      ? "ring-2 ring-indigo-500 scale-110 border-white"
-                      : "border-white/20"
+                      ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white"
+                      : "border-white/20 hover:border-white/40"
                   }`}
                   style={{ backgroundColor: c }}
                   title={c}
@@ -588,9 +588,10 @@ export function Canvas({
 
               {/* Custom Fill Color Input */}
               <label
-                className="w-6 h-6 rounded-full border border-white/20 cursor-pointer overflow-hidden relative flex items-center justify-center bg-gradient-to-tr from-emerald-500 via-blue-500 to-purple-500 hover:scale-110 transition-transform"
+                className="w-6 h-6 rounded-full border border-white/20 bg-[#181b24] hover:border-white/40 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
                 title="Custom fill color"
               >
+                <Plus size={12} strokeWidth={1.5} className="text-[#9ea4b3] pointer-events-none" />
                 <input
                   type="color"
                   value={
@@ -612,14 +613,14 @@ export function Canvas({
 
           {/* Fill Style (Solid / Hatch / Cross-Hatch) */}
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold text-zinc-400">
-              Fill Style
+            <span className="text-xs font-medium text-[#9ea4b3]">
+              Fill style
             </span>
             <div className="grid grid-cols-3 gap-1.5">
               {[
                 { label: "Solid", val: "solid" },
                 { label: "Hatch", val: "hatch" },
-                { label: "Cross-Hatch", val: "cross-hatch" },
+                { label: "Cross-hatch", val: "cross-hatch" },
               ].map((style) => {
                 const isSelected =
                   (selectedShape.style?.fillStyle || "solid") === style.val;
@@ -631,10 +632,10 @@ export function Canvas({
                         fillStyle: style.val as "solid" | "hatch" | "cross-hatch",
                       })
                     }
-                    className={`py-1.5 text-[11px] font-medium rounded-xl border transition-all ${
+                    className={`py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-indigo-600/30 border-indigo-500 text-indigo-300 font-semibold"
-                        : "bg-zinc-800/60 border-white/5 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
+                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
                     }`}
                   >
                     {style.label}
@@ -644,63 +645,84 @@ export function Canvas({
             </div>
           </div>
 
-          {/* Stroke Width (Thin / Normal / Bold) */}
+          {/* Stroke Width (Visual line thickness preview) */}
           <div className="flex flex-col gap-2">
-            <div className="flex justify-between items-center text-[11px] font-semibold text-zinc-400">
-              <span>Stroke Width</span>
-              <span className="text-zinc-200 font-mono text-[10px]">
+            <div className="flex justify-between items-center text-xs">
+              <span className="font-medium text-[#9ea4b3]">Stroke width</span>
+              <span className="text-[#f2efe9] font-mono tabular-nums">
                 {selectedShape.style?.strokeWidth ?? 2}px
               </span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {[
-                { label: "Thin", val: 2 },
-                { label: "Normal", val: 4 },
-                { label: "Bold", val: 6 },
+                { label: "Thin", val: 2, heightClass: "h-[2px]" },
+                { label: "Normal", val: 4, heightClass: "h-[3px]" },
+                { label: "Bold", val: 6, heightClass: "h-[5px]" },
               ].map((w) => {
                 const isSelected =
                   (selectedShape.style?.strokeWidth ?? 2) === w.val;
                 return (
                   <button
                     key={w.val}
+                    title={w.label}
+                    aria-label={w.label}
                     onClick={() =>
                       game?.updateSelectedShapeStyle({ strokeWidth: w.val })
                     }
-                    className={`py-1.5 text-[11px] font-medium rounded-xl border transition-all ${
+                    className={`h-8 px-3 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-indigo-600/30 border-indigo-500 text-indigo-300 font-semibold"
-                        : "bg-zinc-800/60 border-white/5 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
+                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
                     }`}
                   >
-                    {w.label}
+                    <span className={`w-full rounded-full bg-current ${w.heightClass}`} />
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Stroke Style (Solid / Dashed / Dotted) */}
+          {/* Stroke Style (Visual line dash preview) */}
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold text-zinc-400">
-              Stroke Style
+            <span className="text-xs font-medium text-[#9ea4b3]">
+              Stroke style
             </span>
             <div className="grid grid-cols-3 gap-1.5">
-              {(["solid", "dashed", "dotted"] as const).map((s) => {
+              {(
+                [
+                  { val: "solid", dash: "" },
+                  { val: "dashed", dash: "6 4" },
+                  { val: "dotted", dash: "2 4" },
+                ] as const
+              ).map((s) => {
                 const isSelected =
-                  (selectedShape.style?.strokeStyle || "solid") === s;
+                  (selectedShape.style?.strokeStyle || "solid") === s.val;
                 return (
                   <button
-                    key={s}
+                    key={s.val}
+                    title={s.val}
+                    aria-label={s.val}
                     onClick={() =>
-                      game?.updateSelectedShapeStyle({ strokeStyle: s })
+                      game?.updateSelectedShapeStyle({ strokeStyle: s.val })
                     }
-                    className={`py-1.5 text-[11px] font-medium rounded-xl capitalize border transition-all ${
+                    className={`h-8 px-3 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-indigo-600/30 border-indigo-500 text-indigo-300 font-semibold"
-                        : "bg-zinc-800/60 border-white/5 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
+                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
                     }`}
                   >
-                    {s}
+                    <svg viewBox="0 0 40 4" className="w-full h-1 overflow-visible">
+                      <line
+                        x1="0"
+                        y1="2"
+                        x2="40"
+                        y2="2"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeDasharray={s.dash}
+                      />
+                    </svg>
                   </button>
                 );
               })}
@@ -708,10 +730,10 @@ export function Canvas({
           </div>
 
           {/* Opacity Slider */}
-          <div className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-[11px] font-semibold text-zinc-400">
-              <span>Opacity</span>
-              <span className="text-zinc-200 font-mono text-[10px]">
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-between text-xs">
+              <span className="font-medium text-[#9ea4b3]">Opacity</span>
+              <span className="text-[#f2efe9] font-mono tabular-nums">
                 {Math.round((selectedShape.style?.opacity ?? 1) * 100)}%
               </span>
             </div>
@@ -726,47 +748,47 @@ export function Canvas({
                   opacity: Number(e.target.value),
                 })
               }
-              className="w-full accent-indigo-500 h-1.5 bg-zinc-800 rounded-lg cursor-pointer"
+              className="w-full accent-[#3b76f6] h-1.5 bg-[#181b24] rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Layer Controls */}
-          <div className="flex flex-col gap-2 pt-1 border-t border-white/10">
-            <span className="text-[11px] font-semibold text-zinc-400">
-              Layer Order
+          <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.08]">
+            <span className="text-xs font-medium text-[#9ea4b3]">
+              Layer order
             </span>
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-4 gap-1.5">
               <button
                 onClick={() => game?.bringToFront()}
-                className="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-800/60 hover:bg-white/10 border border-white/5 text-zinc-300 transition-colors text-[10px]"
-                title="Bring to Front"
+                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                title="Bring to front"
               >
-                <ChevronsUp size={14} />
-                <span className="mt-0.5 font-semibold">Front</span>
+                <ChevronsUp size={14} strokeWidth={1.5} />
+                <span className="mt-1 font-medium">Front</span>
               </button>
               <button
                 onClick={() => game?.bringForward()}
-                className="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-800/60 hover:bg-white/10 border border-white/5 text-zinc-300 transition-colors text-[10px]"
-                title="Bring Forward"
+                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                title="Bring forward"
               >
-                <ArrowUp size={14} />
-                <span className="mt-0.5 font-semibold">Forward</span>
+                <ArrowUp size={14} strokeWidth={1.5} />
+                <span className="mt-1 font-medium">Up</span>
               </button>
               <button
                 onClick={() => game?.sendBackward()}
-                className="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-800/60 hover:bg-white/10 border border-white/5 text-zinc-300 transition-colors text-[10px]"
-                title="Send Backward"
+                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                title="Send backward"
               >
-                <ArrowDown size={14} />
-                <span className="mt-0.5 font-semibold">Backward</span>
+                <ArrowDown size={14} strokeWidth={1.5} />
+                <span className="mt-1 font-medium">Down</span>
               </button>
               <button
                 onClick={() => game?.sendToBack()}
-                className="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-800/60 hover:bg-white/10 border border-white/5 text-zinc-300 transition-colors text-[10px]"
-                title="Send to Back"
+                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                title="Send to back"
               >
-                <ChevronsDown size={14} />
-                <span className="mt-0.5 font-semibold">Back</span>
+                <ChevronsDown size={14} strokeWidth={1.5} />
+                <span className="mt-1 font-medium">Back</span>
               </button>
             </div>
           </div>
@@ -789,30 +811,30 @@ const Topbar = memo(function Topbar({
 }) {
   return (
     <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-1 p-1.5 rounded-xl bg-[#11141c]/95 border border-white/10 shadow-2xl shadow-black/50">
+      <div className="flex items-center gap-1 p-1.5 rounded-xl draft-surface">
         {/* Selection & Pan — always available */}
         <IconButton
           onClick={() => setSelectedTool("select")}
           activated={selectedTool === "select"}
-          icon={<MousePointer2 size={16} />}
+          icon={<MousePointer2 size={16} strokeWidth={1.5} />}
           label="Selection"
           shortcut="V"
         />
         <IconButton
           onClick={() => setSelectedTool("hand")}
           activated={selectedTool === "hand"}
-          icon={<Hand size={16} />}
+          icon={<Hand size={16} strokeWidth={1.5} />}
           label="Hand (Pan)"
           shortcut="H"
         />
 
-        <div className="w-[1px] h-6 bg-white/10 mx-1" />
+        <div className="w-px h-6 bg-white/[0.08] mx-1" />
 
         {/* Shapes — disabled when locked */}
         <IconButton
           onClick={() => canDraw && setSelectedTool("rect")}
           activated={selectedTool === "rect"}
-          icon={<RectangleHorizontalIcon size={16} />}
+          icon={<RectangleHorizontalIcon size={16} strokeWidth={1.5} />}
           label="Rectangle"
           shortcut="R"
           disabled={!canDraw}
@@ -820,7 +842,7 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("diamond")}
           activated={selectedTool === "diamond"}
-          icon={<Diamond size={16} />}
+          icon={<Diamond size={16} strokeWidth={1.5} />}
           label="Diamond"
           shortcut="D"
           disabled={!canDraw}
@@ -828,7 +850,7 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("circle")}
           activated={selectedTool === "circle"}
-          icon={<Circle size={16} />}
+          icon={<Circle size={16} strokeWidth={1.5} />}
           label="Ellipse"
           shortcut="E"
           disabled={!canDraw}
@@ -836,7 +858,7 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("arrow")}
           activated={selectedTool === "arrow"}
-          icon={<ArrowRight size={16} />}
+          icon={<ArrowRight size={16} strokeWidth={1.5} />}
           label="Arrow"
           shortcut="A"
           disabled={!canDraw}
@@ -844,19 +866,19 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("line")}
           activated={selectedTool === "line"}
-          icon={<Minus size={16} />}
+          icon={<Minus size={16} strokeWidth={1.5} />}
           label="Line"
           shortcut="L"
           disabled={!canDraw}
         />
 
-        <div className="w-[1px] h-6 bg-white/10 mx-1" />
+        <div className="w-px h-6 bg-white/[0.08] mx-1" />
 
         {/* Freehand, Text & Eraser */}
         <IconButton
           onClick={() => canDraw && setSelectedTool("pencil")}
           activated={selectedTool === "pencil"}
-          icon={<Pencil size={16} />}
+          icon={<Pencil size={16} strokeWidth={1.5} />}
           label="Pencil"
           shortcut="P"
           disabled={!canDraw}
@@ -864,7 +886,7 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("text")}
           activated={selectedTool === "text"}
-          icon={<Type size={16} />}
+          icon={<Type size={16} strokeWidth={1.5} />}
           label="Text"
           shortcut="T"
           disabled={!canDraw}
@@ -872,33 +894,33 @@ const Topbar = memo(function Topbar({
         <IconButton
           onClick={() => canDraw && setSelectedTool("eraser")}
           activated={selectedTool === "eraser"}
-          icon={<Eraser size={16} />}
+          icon={<Eraser size={16} strokeWidth={1.5} />}
           label="Eraser"
           shortcut="X"
           disabled={!canDraw}
         />
 
-        <div className="w-[1px] h-6 bg-white/10 mx-1" />
+        <div className="w-px h-6 bg-white/[0.08] mx-1" />
 
         {/* History & Export */}
         <IconButton
           onClick={() => game?.undo()}
           activated={false}
-          icon={<Undo2 size={16} />}
+          icon={<Undo2 size={16} strokeWidth={1.5} />}
           label="Undo"
           title="Undo (Ctrl+Z)"
         />
         <IconButton
           onClick={() => game?.redo()}
           activated={false}
-          icon={<Redo2 size={16} />}
+          icon={<Redo2 size={16} strokeWidth={1.5} />}
           label="Redo"
           title="Redo (Ctrl+Y)"
         />
         <IconButton
           onClick={() => game?.exportAsPNG()}
           activated={false}
-          icon={<Download size={16} />}
+          icon={<Download size={16} strokeWidth={1.5} />}
           label="Export PNG"
         />
       </div>
@@ -920,43 +942,43 @@ const ZoomControls = memo(function ZoomControls({
   onFitToScreen: () => void;
 }) {
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 bg-[#11141c]/95 border border-white/10 rounded-xl shadow-2xl">
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 draft-surface rounded-xl">
       <button
         title="Zoom out"
         onClick={onZoomOut}
-        className="w-8 h-8 flex items-center justify-center rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
       >
-        <Minus size={14} />
+        <Minus size={14} strokeWidth={1.5} />
       </button>
 
-      <div className="w-[1px] h-4 bg-white/10 mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
 
       <button
         title="Reset zoom (100%)"
         onClick={onResetZoom}
-        className="px-2 h-8 flex items-center justify-center rounded-xl text-xs font-mono font-semibold text-zinc-300 hover:text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer"
+        className="px-2 h-8 flex items-center justify-center rounded-lg text-xs font-mono tabular-nums font-medium text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
       >
         {zoomLevel}%
       </button>
 
-      <div className="w-[1px] h-4 bg-white/10 mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
 
       <button
         title="Zoom in"
         onClick={onZoomIn}
-        className="w-8 h-8 flex items-center justify-center rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
       >
-        <Plus size={14} />
+        <Plus size={14} strokeWidth={1.5} />
       </button>
 
-      <div className="w-[1px] h-4 bg-white/10 mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
 
       <button
         title="Fit all shapes to screen"
         onClick={onFitToScreen}
-        className="w-8 h-8 flex items-center justify-center rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-white/10 transition-colors cursor-pointer"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
       >
-        <Maximize2 size={14} />
+        <Maximize2 size={14} strokeWidth={1.5} />
       </button>
     </div>
   );

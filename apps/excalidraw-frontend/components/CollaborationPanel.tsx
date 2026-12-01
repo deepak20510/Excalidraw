@@ -40,21 +40,20 @@ interface CollaborationPanelProps {
   hasRequestedPermission?: boolean;
 }
 
-const AVATAR_COLORS = [
-  "from-indigo-500 to-purple-600",
-  "from-pink-500 to-rose-600",
-  "from-amber-500 to-orange-600",
-  "from-emerald-500 to-teal-600",
-  "from-sky-500 to-blue-600",
-  "from-violet-500 to-fuchsia-600",
+const AVATAR_TONES = [
+  "bg-[#264b8a]",
+  "bg-[#285e54]",
+  "bg-[#6b532c]",
+  "bg-[#495066]",
+  "bg-[#3c5a78]",
 ];
 
-function getAvatarColor(userId: string): string {
+function getAvatarTone(userId: string): string {
   let hash = 0;
   for (let i = 0; i < userId.length; i++) {
     hash = userId.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]!;
+  return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length]!;
 }
 
 function getInitials(name: string): string {
@@ -67,7 +66,6 @@ function getInitials(name: string): string {
 }
 
 export const CollaborationPanel = memo(function CollaborationPanel({
-  roomId,
   roomName,
   currentUserId,
   isAdmin,
@@ -89,7 +87,6 @@ export const CollaborationPanel = memo(function CollaborationPanel({
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -104,65 +101,65 @@ export const CollaborationPanel = memo(function CollaborationPanel({
 
   return (
     <div className="fixed top-4 right-4 z-50 w-72 max-w-[calc(100vw-2rem)]">
-      {/* Header card */}
-      <div className="bg-[#11141c]/95 border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+      <div className="draft-surface rounded-xl overflow-hidden">
         {/* Top bar */}
-        <div
-          className="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/5 transition-colors select-none"
+        <button
+          type="button"
+          className="w-full flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/[0.04] transition-colors text-left"
           onClick={() => setExpanded((v) => !v)}
         >
-          <div className="flex items-center gap-2.5">
-            <div className="bg-[#2f6fed] p-1.5 rounded-md">
-              <Users size={13} className="text-white" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#3b76f6] flex items-center justify-center shrink-0">
+              <Users size={16} strokeWidth={1.5} className="text-white" />
             </div>
-            <div>
-              <p className="text-[11px] font-bold text-white leading-tight truncate max-w-[130px]">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#f2efe9] leading-tight truncate max-w-[140px]">
                 {roomName}
               </p>
-              <p className="text-[10px] text-zinc-500">
+              <p className="text-xs text-[#686f82] tabular-nums">
                 {members.length} {members.length === 1 ? "member" : "members"} online
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {isLocked && (
-              <span className="bg-red-500/20 border border-red-500/30 text-red-400 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full tracking-wide">
+              <span className="bg-[#e5484d]/15 border border-[#e5484d]/30 text-[#e5484d] text-xs font-medium px-2 py-0.5 rounded-md">
                 Locked
               </span>
             )}
             {expanded ? (
-              <ChevronUp size={14} className="text-zinc-500" />
+              <ChevronUp size={16} strokeWidth={1.5} className="text-[#7a8296]" />
             ) : (
-              <ChevronDown size={14} className="text-zinc-500" />
+              <ChevronDown size={16} strokeWidth={1.5} className="text-[#7a8296]" />
             )}
           </div>
-        </div>
+        </button>
 
         {/* Pending Permission Requests Banner for Admin */}
         {isAdmin && expanded && pendingRequests.length > 0 && (
-          <div className="border-t border-amber-500/20 bg-amber-500/10 p-3 space-y-2">
-            <div className="flex items-center gap-1.5 text-amber-300 font-bold text-[11px]">
-              <Hand size={13} className="animate-bounce" />
-              <span>Permission Request ({pendingRequests.length})</span>
+          <div className="border-t border-white/[0.08] bg-[#1a1e28] p-3 space-y-2">
+            <div className="flex items-center gap-2 text-[#eef0f5] font-medium text-xs">
+              <Hand size={14} strokeWidth={1.5} className="text-[#75a7ff]" />
+              <span className="tabular-nums">Permission requests ({pendingRequests.length})</span>
             </div>
             {pendingRequests.map((req) => (
               <div
                 key={req.requesterId}
-                className="flex items-center justify-between text-xs bg-zinc-900/90 p-2 rounded-xl border border-white/10"
+                className="flex items-center justify-between text-xs bg-[#11141c] p-2 rounded-lg border border-white/[0.08]"
               >
-                <span className="text-zinc-200 font-medium truncate max-w-[100px]">
+                <span className="text-[#eef0f5] font-medium truncate max-w-[100px]">
                   {req.requesterName}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => onGrantPermission?.(req.requesterId)}
-                    className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold px-2 py-0.5 rounded-lg hover:bg-emerald-500/30 transition-colors"
+                    className="bg-[#4cc38a]/15 text-[#4cc38a] border border-[#4cc38a]/30 text-xs font-medium px-2 py-1 rounded-md hover:bg-[#4cc38a]/25 transition-colors cursor-pointer"
                   >
-                    Grant Editor
+                    Allow
                   </button>
                   <button
                     onClick={() => onDeclinePermission?.(req.requesterId)}
-                    className="text-zinc-500 hover:text-zinc-300 text-[10px] px-1 py-0.5"
+                    className="text-[#7a8296] hover:text-[#eef0f5] text-xs px-1.5 py-1 transition-colors cursor-pointer"
                   >
                     Decline
                   </button>
@@ -172,7 +169,7 @@ export const CollaborationPanel = memo(function CollaborationPanel({
           </div>
         )}
 
-        {/* Collapsed: show avatar strip */}
+        {/* Collapsed: avatar strip */}
         {!expanded && (
           <div className="px-4 pb-3 flex items-center gap-1">
             {members.slice(0, 5).map((m) => (
@@ -180,13 +177,13 @@ export const CollaborationPanel = memo(function CollaborationPanel({
                 key={m.userId}
                 title={`Follow ${m.name}`}
                 onClick={() => onFollowUser(m.userId)}
-                className={`w-7 h-7 rounded-full bg-[#2f6fed] ${getAvatarColor(m.userId)} flex items-center justify-center text-[10px] font-bold text-white border-2 border-[#11141c] hover:brightness-110 transition-[filter] -ml-1 first:ml-0`}
+                className={`w-7 h-7 rounded-full ${getAvatarTone(m.userId)} flex items-center justify-center text-xs font-medium text-[#eef0f5] border-2 border-[#11141c] hover:brightness-110 transition-[filter] -ml-1 first:ml-0 cursor-pointer`}
               >
                 {getInitials(m.name)}
               </button>
             ))}
             {members.length > 5 && (
-              <span className="text-[10px] text-zinc-500 ml-1">
+              <span className="text-xs font-mono tabular-nums text-[#7a8296] ml-1">
                 +{members.length - 5}
               </span>
             )}
@@ -195,13 +192,13 @@ export const CollaborationPanel = memo(function CollaborationPanel({
 
         {/* Expanded member list */}
         {expanded && (
-          <div className="border-t border-white/5 max-h-72 overflow-y-auto" ref={dropdownRef}>
+          <div className="border-t border-white/[0.08] max-h-72 overflow-y-auto" ref={dropdownRef}>
             {members.length === 0 ? (
-              <div className="py-6 text-center text-zinc-600 text-xs">
+              <div className="py-6 text-center text-[#7a8296] text-xs">
                 No other members online
               </div>
             ) : (
-              <div className="py-1.5 flex flex-col gap-0.5">
+              <div className="p-2 flex flex-col gap-1">
                 {members.map((member) => {
                   const isSelf = member.userId === currentUserId;
                   const isAdminMember = member.userId === currentUserId && isAdmin;
@@ -212,40 +209,43 @@ export const CollaborationPanel = memo(function CollaborationPanel({
                   return (
                     <div
                       key={member.userId}
-                      className="mx-2 px-2 py-2 rounded-xl hover:bg-white/5 transition-colors group"
+                      className="px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors group"
                     >
                       <div className="flex items-center gap-2.5">
                         {/* Avatar */}
-                        <div className="relative flex-shrink-0">
+                        <div className="relative shrink-0">
                           <div
-                            className={`w-8 h-8 rounded-full bg-[#2f6fed] ${getAvatarColor(member.userId)} flex items-center justify-center text-[11px] font-bold text-white`}
+                            className={`w-8 h-8 rounded-full ${getAvatarTone(member.userId)} flex items-center justify-center text-xs font-medium text-[#eef0f5]`}
                           >
                             {getInitials(member.name)}
                           </div>
-                          {/* Online indicator */}
-                          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-zinc-900 rounded-full" />
+                          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-[#4cc38a] border-2 border-[#11141c] rounded-full" />
                         </div>
 
                         {/* Name + role */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[12px] font-semibold text-white truncate">
+                            <span className="text-sm font-medium text-[#eef0f5] truncate">
                               {member.name}
                               {isSelf && (
-                                <span className="text-zinc-500 font-normal ml-1">(you)</span>
+                                <span className="text-[#7a8296] font-normal ml-1">(you)</span>
                               )}
                             </span>
                             {isAdminMember && (
-                              <Crown size={10} className="text-amber-400 flex-shrink-0" />
+                              <Crown size={12} strokeWidth={1.5} className="text-[#a3a9b8] shrink-0" />
                             )}
                           </div>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1.5 mt-0.5">
                             {role === "editor" ? (
-                              <Pencil size={9} className="text-indigo-400" />
+                              <Pencil size={12} strokeWidth={1.5} className="text-[#75a7ff]" />
                             ) : (
-                              <Eye size={9} className="text-zinc-500" />
+                              <Eye size={12} strokeWidth={1.5} className="text-[#7a8296]" />
                             )}
-                            <span className={`text-[10px] capitalize ${role === "editor" ? "text-indigo-400" : "text-zinc-500"}`}>
+                            <span
+                              className={`text-xs capitalize ${
+                                role === "editor" ? "text-[#75a7ff]" : "text-[#7a8296]"
+                              }`}
+                            >
                               {role}
                             </span>
                           </div>
@@ -254,50 +254,52 @@ export const CollaborationPanel = memo(function CollaborationPanel({
                         {/* Action buttons */}
                         {!isSelf && (
                           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            {/* Follow button */}
                             {hasCursor && (
                               <button
                                 title={`Follow ${member.name}`}
                                 onClick={() => onFollowUser(member.userId)}
-                                className="text-[9px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-1 rounded-lg hover:bg-indigo-500/30 transition-colors"
+                                className="text-xs font-medium bg-[#1a1e28] text-[#eef0f5] border border-white/[0.08] px-2 py-1 rounded-md hover:bg-[#232938] transition-colors cursor-pointer"
                               >
                                 Follow
                               </button>
                             )}
 
-                            {/* Admin actions */}
                             {isAdmin && (
                               <div className="relative">
                                 <button
                                   title="Member options"
                                   onClick={() => setOpenDropdown(showDropdown ? null : member.userId)}
-                                  className="w-6 h-6 flex items-center justify-center rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/5 text-zinc-400 hover:text-zinc-200 transition-colors"
+                                  className="w-6 h-6 flex items-center justify-center rounded-md bg-[#1a1e28] hover:bg-[#232938] border border-white/[0.08] text-[#a3a9b8] hover:text-[#eef0f5] transition-colors cursor-pointer"
                                 >
-                                  <ChevronDown size={10} />
+                                  <ChevronDown size={12} strokeWidth={1.5} />
                                 </button>
 
                                 {showDropdown && (
-                                  <div className="absolute right-0 top-7 w-36 bg-zinc-800 border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden py-1">
+                                  <div className="absolute right-0 top-7 w-40 bg-[#11141c] border border-white/[0.08] rounded-xl z-50 overflow-hidden py-1">
                                     <button
                                       onClick={() => {
                                         onSetRole(member.userId, role === "editor" ? "viewer" : "editor");
                                         setOpenDropdown(null);
                                       }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-[11px] text-zinc-300 hover:bg-white/5 transition-colors"
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04] transition-colors cursor-pointer"
                                     >
-                                      {role === "editor" ? <Eye size={12} /> : <Pencil size={12} />}
-                                      Make {role === "editor" ? "Viewer" : "Editor"}
+                                      {role === "editor" ? (
+                                        <Eye size={14} strokeWidth={1.5} />
+                                      ) : (
+                                        <Pencil size={14} strokeWidth={1.5} />
+                                      )}
+                                      <span>Make {role === "editor" ? "viewer" : "editor"}</span>
                                     </button>
-                                    <div className="border-t border-white/10 my-1" />
+                                    <div className="border-t border-white/[0.08] my-1" />
                                     <button
                                       onClick={() => {
                                         onKickUser(member.userId);
                                         setOpenDropdown(null);
                                       }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-[11px] text-red-400 hover:bg-red-500/10 transition-colors"
+                                      className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#e5484d] hover:bg-[#e5484d]/10 transition-colors cursor-pointer"
                                     >
-                                      <UserX size={12} />
-                                      Kick from Room
+                                      <UserX size={14} strokeWidth={1.5} />
+                                      <span>Remove from room</span>
                                     </button>
                                   </div>
                                 )}
@@ -316,42 +318,42 @@ export const CollaborationPanel = memo(function CollaborationPanel({
 
         {/* Viewer Permission Request Button */}
         {!isAdmin && expanded && (myRole === "viewer" || isLocked) && (
-          <div className="border-t border-white/10 px-4 py-3">
+          <div className="border-t border-white/[0.08] p-3">
             <button
               onClick={onSendPermissionRequest}
               disabled={hasRequestedPermission}
-              className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl border text-[11px] font-semibold transition-all ${
+              className={`draft-control w-full h-9 flex items-center justify-center gap-2 border text-xs font-medium ${
                 hasRequestedPermission
-                  ? "bg-zinc-800/40 border-white/5 text-zinc-500 cursor-not-allowed"
-                  : "bg-indigo-500/20 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/30"
+                  ? "bg-[#1a1e28] border-white/[0.08] text-[#7a8296] cursor-not-allowed"
+                  : "bg-[#2f6fed] hover:bg-[#3c7cf4] border-transparent text-white cursor-pointer"
               }`}
             >
-              <Hand size={12} />
-              {hasRequestedPermission ? "Permission Request Sent" : "Ask Admin for Draw Permission"}
+              <Hand size={14} strokeWidth={1.5} />
+              <span>{hasRequestedPermission ? "Permission requested" : "Ask for draw access"}</span>
             </button>
           </div>
         )}
 
         {/* Admin lock controls */}
         {isAdmin && expanded && (
-          <div className="border-t border-white/10 px-4 py-3">
+          <div className="border-t border-white/[0.08] p-3">
             <button
               onClick={onToggleLock}
-              className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl border text-[11px] font-semibold transition-all ${
+              className={`draft-control w-full h-9 flex items-center justify-center gap-2 border text-xs font-medium cursor-pointer ${
                 isLocked
-                  ? "bg-red-500/20 border-red-500/30 text-red-300 hover:bg-red-500/30"
-                  : "bg-zinc-800/60 border-white/10 text-zinc-300 hover:bg-white/10"
+                  ? "bg-[#e5484d]/15 border-[#e5484d]/30 text-[#e5484d] hover:bg-[#e5484d]/25"
+                  : "bg-[#1a1e28] border-white/[0.08] text-[#eef0f5] hover:bg-[#232938]"
               }`}
             >
               {isLocked ? (
                 <>
-                  <Unlock size={12} />
-                  Unlock Canvas
+                  <Unlock size={14} strokeWidth={1.5} />
+                  <span>Unlock canvas</span>
                 </>
               ) : (
                 <>
-                  <Lock size={12} />
-                  Lock Canvas (Read-only)
+                  <Lock size={14} strokeWidth={1.5} />
+                  <span>Lock canvas</span>
                 </>
               )}
             </button>

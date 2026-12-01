@@ -259,6 +259,64 @@ app.post("/signin", signinLimiter, async (req, res) => {
 // ── Room Endpoints ────────────────────────────────────────────────────────────
 const MAX_ROOMS_PER_USER = 50; // Spending & resource cap
 
+app.post("/room/resolve", middleware, createRoomLimiter, async (req, res) => {
+  const data = CreateRoomSchema.safeParse(req.body);
+  if (!data.success) {
+    res.status(400).json({
+      success: false,
+      message: "Room name must be between 3 and 50 characters.",
+    });
+    return;
+  }
+
+  const slug = data.data.name.trim();
+  const userId = (req as any).userId;
+
+  try {
+    const existing = await PrismaClient.room.findFirst({
+      where: { slug },
+      select: { id: true, slug: true },
+    });
+
+    if (existing) {
+      res.json({ success: true, roomId: existing.id, slug: existing.slug, created: false });
+      return;
+    }
+
+    const userRoomCount = await PrismaClient.room.count({
+      where: { adminId: userId },
+    });
+
+    if (userRoomCount >= MAX_ROOMS_PER_USER) {
+      res.status(429).json({
+        success: false,
+        message: `Account room limit reached (maximum ${MAX_ROOMS_PER_USER} rooms allowed).`,
+      });
+      return;
+    }
+
+    const room = await PrismaClient.room.create({
+      data: {
+        slug,
+        adminId: userId,
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      roomId: room.id,
+      slug: room.slug,
+      created: true,
+    });
+  } catch (e) {
+    console.error("Room resolve error:", e);
+    res.status(500).json({
+      success: false,
+      message: "Failed to join or create the room.",
+    });
+  }
+});
+
 app.post("/room", middleware, createRoomLimiter, async (req, res) => {
   const data = CreateRoomSchema.safeParse(req.body);
   if (!data.success) {

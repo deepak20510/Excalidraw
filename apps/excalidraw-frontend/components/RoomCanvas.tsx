@@ -28,14 +28,14 @@ interface RoomInfo {
 }
 
 type ConnectionState =
-  | { status: 'connecting'; isSlow: boolean }
-  | { status: 'connected' }
-  | { status: 'reconnecting' }
-  | { status: 'error'; message: string };
+  | { status: "connecting"; isSlow: boolean }
+  | { status: "connected" }
+  | { status: "reconnecting" }
+  | { status: "error"; message: string };
 
 export function RoomCanvas({ roomId }: { roomId: string }) {
   const [socket, setSocket] = useState<WebSocket | null>(null);
-  const [conn, setConn] = useState<ConnectionState>({ status: 'connecting', isSlow: false });
+  const [conn, setConn] = useState<ConnectionState>({ status: "connecting", isSlow: false });
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("User");
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
@@ -43,17 +43,15 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   const initialShapesPromiseRef = useRef<Promise<Shape[]> | null>(null);
   const router = useRouter();
 
-  // Retry trigger
   const [connectAttempt, setConnectAttempt] = useState(0);
 
   useEffect(() => {
     if (!roomId || Number.isNaN(Number(roomId))) {
       console.error("Invalid roomId received by RoomCanvas:", roomId);
-      setConn({ status: 'error', message: 'Invalid room id. Please rejoin the room from the home page.' });
+      setConn({ status: "error", message: "Invalid room id. Please rejoin the room from the home page." });
       return;
     }
 
-    // Immediately trigger shapes prefetch in parallel with WS & metadata
     initialShapesPromiseRef.current = getExistingShapes(roomId);
 
     const token = localStorage.getItem("token");
@@ -62,19 +60,16 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
       return;
     }
 
-    // Extract userId from JWT payload
     const payload = decodeJwt(token);
     const resolvedUserId = typeof payload.userId === "string" ? payload.userId : String(payload.userId ?? "");
     setUserId(resolvedUserId);
 
-    // Use stored name if available, fall back to email prefix or "User"
     const storedName = localStorage.getItem("userName") || localStorage.getItem("userEmail") || "";
     const displayName = storedName
       ? storedName.split("@")[0]!.replace(/[._-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim() || "User"
       : "User";
     setUserName(displayName);
 
-    // Fetch room info with 8s timeout
     const roomController = new AbortController();
     const roomTimeout = setTimeout(() => roomController.abort(), 8000);
     fetch(`${HTTP_BACKEND}/room/by-id/${roomId}`, { signal: roomController.signal })
@@ -82,12 +77,9 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
       .then((data) => {
         if (data.room) setRoomInfo(data.room);
       })
-      .catch((_err) => {
-        // Non-fatal, canvas functions even if room metadata is pending
-      })
+      .catch(() => {})
       .finally(() => clearTimeout(roomTimeout));
 
-    // Fetch room member roles in parallel
     const membersController = new AbortController();
     const membersTimeout = setTimeout(() => membersController.abort(), 8000);
     fetch(`${HTTP_BACKEND}/room/${roomId}/members`, {
@@ -115,9 +107,8 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
       .catch(() => {})
       .finally(() => clearTimeout(membersTimeout));
 
-    // Detect slow server wake-ups (Render / Fly free tier 30-50s cold start)
     const slowTimer = setTimeout(() => {
-      setConn(prev => prev.status === 'connecting' ? { status: 'connecting', isSlow: true } : prev);
+      setConn((prev) => (prev.status === "connecting" ? { status: "connecting", isSlow: true } : prev));
     }, 7000);
 
     let activeSocket: WebSocket | null = null;
@@ -139,7 +130,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
             return;
           }
           clearTimeout(slowTimer);
-          setConn({ status: 'connected' });
+          setConn({ status: "connected" });
           setSocket(ws);
           reconnectDelay = 1000;
         };
@@ -186,7 +177,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
 
           reconnectDelay = Math.min(reconnectDelay * 1.5, maxReconnectDelay);
         };
-      } catch (err: any) {
+      } catch {
         setConn({ status: "error", message: "Failed to initiate WebSocket connection." });
       }
     }
@@ -205,55 +196,56 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
     };
   }, [roomId, router, connectAttempt]);
 
-  // If socket is not yet open on initial load, show sleek loading with recovery options
   if (!socket) {
     return (
-      <div className="w-screen h-screen flex justify-center items-center bg-[#09090b] text-slate-100 font-sans relative overflow-hidden select-none">
-        <div className="absolute inset-0 draft-grid opacity-60 pointer-events-none" />
+      <div className="w-screen h-screen flex justify-center items-center bg-[#0a0b0f] text-[#f2efe9] font-sans relative overflow-hidden select-none px-4">
+        <div className="absolute inset-0 draft-grid opacity-70 pointer-events-none" />
 
-        <div className="relative p-8 bg-[#11141c]/95 border border-white/10 rounded-2xl shadow-2xl flex flex-col items-center gap-5 text-center max-w-md mx-4">
-          <div className="bg-[#2f6fed] p-3 rounded-xl">
-            <PencilLine className="w-6 h-6 text-white" />
+        <div className="relative w-full max-w-md p-6 sm:p-8 draft-surface rounded-2xl flex flex-col items-center gap-5 text-center">
+          <div className="w-10 h-10 rounded-lg bg-[#3b76f6] flex items-center justify-center">
+            <PencilLine size={18} strokeWidth={1.75} className="text-white" />
           </div>
 
           <div>
-            <h3 className="text-xl font-bold text-white tracking-tight">Joining Room #{roomId}</h3>
-            <p className="text-xs text-zinc-400 mt-1.5">
-              {(conn.status === "error" ? conn.message : "") || "Connecting to real-time collaboration server..."}
+            <h1 className="font-serif text-3xl font-normal text-[#f2efe9] tracking-tight">
+              Joining room #{roomId}
+            </h1>
+            <p className="text-sm text-[#9ea4b3] mt-1.5">
+              {(conn.status === "error" ? conn.message : "") || "Connecting to collaboration server"}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-4 py-2 rounded-xl">
-            <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-            <span>Establishing live channel...</span>
+          <div className="flex items-center gap-2.5 text-xs font-medium text-[#9ea4b3] bg-[#181b24] border border-white/[0.08] px-4 py-2 rounded-lg">
+            <div className="w-3.5 h-3.5 border-2 border-[#7eb0ff] border-t-transparent rounded-full animate-spin" />
+            <span>Establishing live channel</span>
           </div>
 
           {conn.status === "connecting" && conn.isSlow && (
-            <div className="w-full bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl text-left flex items-start gap-2.5 text-xs text-amber-300 animate-in fade-in duration-300">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+            <div className="w-full bg-[#181b24] border border-white/[0.08] p-3.5 rounded-xl text-left flex items-start gap-2.5 text-xs text-[#9ea4b3]">
+              <AlertTriangle size={16} strokeWidth={1.5} className="shrink-0 mt-0.5 text-[#d99b26]" />
               <div>
-                <p className="font-semibold text-amber-200">Server is waking up</p>
-                <p className="text-[11px] text-amber-300/80 mt-0.5 leading-relaxed">
-                  Free tier cloud servers (like Render or Koyeb) spin down when idle. First connection may take 20-30 seconds.
+                <p className="font-medium text-[#f2efe9]">Server is waking up</p>
+                <p className="text-xs text-[#9ea4b3] mt-1 leading-5">
+                  Hosted free-tier servers spin down when idle. First connection can take 20 to 30 seconds.
                 </p>
               </div>
             </div>
           )}
 
-          <div className="flex items-center gap-2 pt-2 w-full">
+          <div className="flex items-center gap-3 pt-1 w-full">
             <button
               onClick={() => router.push("/")}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors"
+              className="draft-control flex-1 h-10 flex items-center justify-center gap-2 px-3 bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#f2efe9] text-sm font-medium cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back
+              <ArrowLeft size={16} strokeWidth={1.5} />
+              <span>Back</span>
             </button>
             <button
               onClick={() => setConnectAttempt((prev) => prev + 1)}
-              className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/30 transition-all"
+              className="draft-control flex-1 h-10 flex items-center justify-center gap-2 px-3 bg-[#3b76f6] hover:bg-[#4d85f8] text-white text-sm font-medium cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Retry Now
+              <RefreshCw size={16} strokeWidth={1.5} />
+              <span>Retry</span>
             </button>
           </div>
         </div>
@@ -268,9 +260,9 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   return (
     <div className="relative w-full h-full">
       {conn.status === "reconnecting" && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-1.5 rounded-lg bg-amber-400 text-zinc-950 font-medium text-xs shadow-lg">
-          <WifiOff className="w-3.5 h-3.5" />
-          <span>Reconnecting to room... (Canvas is accessible)</span>
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-lg bg-[#11141c] border border-[#d99b26]/40 text-[#eef0f5] font-medium text-xs">
+          <WifiOff size={14} strokeWidth={1.5} className="text-[#d99b26]" />
+          <span>Reconnecting to room — canvas remains editable</span>
         </div>
       )}
 

@@ -9,7 +9,6 @@ import {
   User,
   Eye,
   EyeOff,
-  CheckCircle2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -71,54 +70,56 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
   };
 
   return (
-    <div className="w-screen min-h-screen flex justify-center items-center bg-[#0b0d14] text-slate-100 font-sans relative overflow-hidden selection:bg-blue-500/30 px-4 py-8">
+    <div className="w-screen min-h-screen flex justify-center items-center bg-[#0a0b0f] text-[#f2efe9] font-sans relative overflow-hidden selection:bg-[#3b76f6]/30 px-4 py-8">
       <div className="absolute inset-0 draft-grid opacity-70 pointer-events-none" />
 
       {/* Auth Card Container */}
       <div className="relative w-full max-w-md p-6 sm:p-8 draft-surface rounded-2xl overflow-hidden">
-        <div className="absolute top-0 left-0 h-1 w-20 bg-[#2f6fed]" />
+        <div className="absolute top-0 left-0 h-0.5 w-16 bg-[#3b76f6]" />
+        <span className="absolute top-3 right-3 w-2 h-2 border-t border-r border-white/20 pointer-events-none" />
+        <span className="absolute bottom-3 left-3 w-2 h-2 border-b border-l border-white/20 pointer-events-none" />
 
         {/* Logo Header */}
-        <div className="text-center mb-8">
+        <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 font-bold text-xl tracking-tight mb-4 group cursor-pointer"
+            className="inline-flex items-center gap-2.5 mb-6 cursor-pointer"
           >
-            <div className="bg-[#2f6fed] p-2 rounded-lg transition-colors group-hover:bg-[#3c7cf4]">
-              <PencilLine className="w-5 h-5 text-white" />
+            <div className="w-8 h-8 rounded-lg bg-[#3b76f6] flex items-center justify-center">
+              <PencilLine size={16} strokeWidth={1.75} className="text-white" />
             </div>
-            <span className="text-slate-100 font-semibold tracking-tight text-2xl">
+            <span className="text-lg font-medium tracking-tight text-[#f2efe9]">
               DraftBoard
             </span>
           </Link>
-          <h2 className="text-2xl font-medium tracking-tight text-white mt-1">
-            {isSignin ? "Sign in to DraftBoard" : "Create your DraftBoard account"}
-          </h2>
-          <p className="mt-1.5 text-xs text-zinc-400 font-normal">
+          <h1 className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#f2efe9]">
+            {isSignin ? "Sign in" : "Create account"}
+          </h1>
+          <p className="mt-1.5 text-sm text-[#9ea4b3] font-normal">
             {isSignin
-              ? "Access your infinite whiteboard workspace"
-              : "Start collaborating in real-time within seconds"}
+              ? "Open or join a collaborative whiteboard room"
+              : "Set up an account to create and share rooms"}
           </p>
         </div>
 
         {/* Form Switcher Tabs */}
-        <div className="flex bg-black/20 p-1 rounded-xl border border-white/5 mb-6 text-xs font-medium">
+        <div className="flex bg-[#07080c] p-1 rounded-xl border border-white/[0.08] mb-6 text-sm font-medium">
           <Link
             href="/signin"
             className={`flex-1 py-2 rounded-lg text-center transition-colors ${
               isSignin
-                ? "bg-[#2f6fed] text-white font-medium"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#181b24] text-[#f2efe9]"
+                : "text-[#686f82] hover:text-[#f2efe9]"
             }`}
           >
-            Sign In
+            Sign in
           </Link>
           <Link
             href="/signup"
             className={`flex-1 py-2 rounded-lg text-center transition-colors ${
               !isSignin
-                ? "bg-[#2f6fed] text-white font-medium"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#181b24] text-[#f2efe9]"
+                : "text-[#686f82] hover:text-[#f2efe9]"
             }`}
           >
             Register
@@ -129,23 +130,23 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
         <div className="space-y-4">
           {!isSignin && (
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-                <User className="w-4 h-4" />
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#686f82]">
+                <User size={16} strokeWidth={1.5} />
               </div>
               <input
                 type="text"
-                placeholder="Full Name"
+                placeholder="Full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-                className="w-full pl-10 pr-4 py-3 bg-zinc-950/70 border border-white/10 focus:border-indigo-500/80 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl text-sm placeholder-zinc-500 text-zinc-100 outline-none transition-all"
+                className="w-full h-11 pl-10 pr-4 bg-[#07080c] border border-white/[0.08] focus:border-[#7eb0ff] rounded-lg text-sm placeholder-[#686f82] text-[#f2efe9] outline-none transition-colors"
               />
             </div>
           )}
 
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-              <Mail className="w-4 h-4" />
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#686f82]">
+              <Mail size={16} strokeWidth={1.5} />
             </div>
             <input
               type="text"
@@ -153,13 +154,13 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-              className="w-full pl-10 pr-4 py-3 bg-zinc-950/70 border border-white/10 focus:border-indigo-500/80 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl text-sm placeholder-zinc-500 text-zinc-100 outline-none transition-all"
+              className="w-full h-11 pl-10 pr-4 bg-[#07080c] border border-white/[0.08] focus:border-[#7eb0ff] rounded-lg text-sm placeholder-[#686f82] text-[#f2efe9] outline-none transition-colors"
             />
           </div>
 
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-              <Lock className="w-4 h-4" />
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#686f82]">
+              <Lock size={16} strokeWidth={1.5} />
             </div>
             <input
               placeholder="Password"
@@ -167,24 +168,25 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-              className="w-full pl-10 pr-10 py-3 bg-zinc-950/70 border border-white/10 focus:border-indigo-500/80 focus:ring-2 focus:ring-indigo-500/20 rounded-2xl text-sm placeholder-zinc-500 text-zinc-100 outline-none transition-all"
+              className="w-full h-11 pl-10 pr-10 bg-[#07080c] border border-white/[0.08] focus:border-[#7eb0ff] rounded-lg text-sm placeholder-[#686f82] text-[#f2efe9] outline-none transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-400 hover:text-zinc-200 transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#686f82] hover:text-[#f2efe9] transition-colors cursor-pointer"
             >
               {showPassword ? (
-                <EyeOff className="w-4 h-4" />
+                <EyeOff size={16} strokeWidth={1.5} />
               ) : (
-                <Eye className="w-4 h-4" />
+                <Eye size={16} strokeWidth={1.5} />
               )}
             </button>
           </div>
 
           {error && (
-            <div className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 p-3 rounded-2xl animate-fade-in flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
+            <div className="text-[#e5484d] text-xs bg-[#e5484d]/10 border border-[#e5484d]/20 p-3 rounded-lg flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e5484d] shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -192,32 +194,26 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
           <button
             onClick={() => handleSubmit()}
             disabled={loading}
-            className="draft-control w-full flex items-center justify-center gap-2 mt-2 bg-[#2f6fed] hover:bg-[#3c7cf4] text-white font-medium py-3.5 px-4 text-sm cursor-pointer disabled:opacity-50"
+            className="draft-control w-full h-11 flex items-center justify-center gap-2 mt-2 bg-[#3b76f6] hover:bg-[#4d85f8] text-white font-medium px-4 text-sm cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Processing...
+                <span>{isSignin ? "Signing in" : "Creating account"}</span>
               </span>
             ) : (
               <>
-                <span>{isSignin ? "Sign In to Workspace" : "Create Free Account"}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{isSignin ? "Sign in" : "Create account"}</span>
+                <ArrowRight size={16} strokeWidth={1.5} />
               </>
             )}
           </button>
         </div>
 
-        {/* Benefits list */}
-        <div className="mt-6 pt-6 border-t border-white/5 grid grid-cols-2 gap-2 text-[11px] text-zinc-400">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Real-time WS Sync</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400" />
-            <span>Vector Canvas</span>
-          </div>
+        {/* Footer meta */}
+        <div className="mt-6 pt-5 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#686f82]">
+          <span>Real-time rooms</span>
+          <span>RoughJS canvas</span>
         </div>
       </div>
     </div>

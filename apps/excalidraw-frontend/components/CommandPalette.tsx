@@ -16,7 +16,6 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize2,
-  Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -64,7 +63,6 @@ export function CommandPalette({
   onClose,
   isAdmin,
   isLocked,
-  roomId,
   onExportPNG,
   onUndo,
   onRedo,
@@ -84,9 +82,9 @@ export function CommandPalette({
   const commands: Command[] = [
     {
       id: "create-room",
-      label: "Create New Room",
+      label: "Create new room",
       description: "Start a new collaborative canvas",
-      icon: <Plus size={14} />,
+      icon: <Plus size={16} strokeWidth={1.5} />,
       group: "Actions",
       action: () => { onClose(); onCreateRoom(); },
     },
@@ -94,16 +92,16 @@ export function CommandPalette({
       id: "export-png",
       label: "Export as PNG",
       description: "Download canvas as a PNG image",
-      icon: <Download size={14} />,
+      icon: <Download size={16} strokeWidth={1.5} />,
       group: "Actions",
       shortcut: "⇧⌘E",
       action: () => { onClose(); onExportPNG(); },
     },
     {
       id: "invite-user",
-      label: "Copy Invite Link",
+      label: "Copy invite link",
       description: "Share this room with others",
-      icon: <Link size={14} />,
+      icon: <Link size={16} strokeWidth={1.5} />,
       group: "Actions",
       action: () => {
         navigator.clipboard.writeText(window.location.href);
@@ -112,33 +110,33 @@ export function CommandPalette({
     },
     {
       id: "toggle-theme",
-      label: dark ? "Switch to Light Mode" : "Switch to Dark Mode",
+      label: dark ? "Switch to light mode" : "Switch to dark mode",
       description: "Toggle the canvas theme",
-      icon: dark ? <Sun size={14} /> : <Moon size={14} />,
+      icon: dark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />,
       group: "View",
       action: () => { toggleTheme(); onClose(); },
     },
     {
       id: "zoom-in",
-      label: "Zoom In",
-      icon: <ZoomIn size={14} />,
+      label: "Zoom in",
+      icon: <ZoomIn size={16} strokeWidth={1.5} />,
       group: "View",
       shortcut: "Ctrl++",
       action: () => { onClose(); onZoomIn(); },
     },
     {
       id: "zoom-out",
-      label: "Zoom Out",
-      icon: <ZoomOut size={14} />,
+      label: "Zoom out",
+      icon: <ZoomOut size={16} strokeWidth={1.5} />,
       group: "View",
       shortcut: "Ctrl+-",
       action: () => { onClose(); onZoomOut(); },
     },
     {
       id: "fit-screen",
-      label: "Fit to Screen",
+      label: "Fit to screen",
       description: "Fit all shapes into view",
-      icon: <Maximize2 size={14} />,
+      icon: <Maximize2 size={16} strokeWidth={1.5} />,
       group: "View",
       shortcut: "Ctrl+Shift+H",
       action: () => { onClose(); onFitToScreen(); },
@@ -146,7 +144,7 @@ export function CommandPalette({
     {
       id: "undo",
       label: "Undo",
-      icon: <Undo2 size={14} />,
+      icon: <Undo2 size={16} strokeWidth={1.5} />,
       group: "History",
       shortcut: "Ctrl+Z",
       action: () => { onClose(); onUndo(); },
@@ -154,25 +152,25 @@ export function CommandPalette({
     {
       id: "redo",
       label: "Redo",
-      icon: <Redo2 size={14} />,
+      icon: <Redo2 size={16} strokeWidth={1.5} />,
       group: "History",
       shortcut: "Ctrl+Y",
       action: () => { onClose(); onRedo(); },
     },
     {
       id: "lock-canvas",
-      label: isLocked ? "Unlock Canvas" : "Lock Canvas",
+      label: isLocked ? "Unlock canvas" : "Lock canvas",
       description: isLocked ? "Allow all users to draw" : "Make canvas read-only for non-admins",
-      icon: isLocked ? <Unlock size={14} /> : <Lock size={14} />,
+      icon: isLocked ? <Unlock size={16} strokeWidth={1.5} /> : <Lock size={16} strokeWidth={1.5} />,
       group: "Admin",
       adminOnly: true,
       action: () => { onClose(); onToggleLock(); },
     },
     {
       id: "go-home",
-      label: "Go to Home",
-      description: "Return to the dashboard",
-      icon: <Home size={14} />,
+      label: "Go to home",
+      description: "Return to the landing page",
+      icon: <Home size={16} strokeWidth={1.5} />,
       group: "Navigation",
       action: () => { onClose(); router.push("/"); },
     },
@@ -188,7 +186,6 @@ export function CommandPalette({
     );
   });
 
-  // Group commands
   const groups = Array.from(new Set(filtered.map((c) => c.group)));
 
   useEffect(() => {
@@ -223,7 +220,6 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", handleKey);
   }, [isOpen, filtered, activeIndex, onClose]);
 
-  // Scroll active item into view
   useEffect(() => {
     const el = listRef.current?.querySelector(`[data-active="true"]`);
     el?.scrollIntoView({ block: "nearest" });
@@ -235,40 +231,40 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/70 px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg bg-[#11141c] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg draft-surface rounded-2xl overflow-hidden">
         {/* Search input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
-          <Search size={15} className="text-zinc-500 flex-shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08]">
+          <Search size={16} strokeWidth={1.5} className="text-[#7a8296] shrink-0" />
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search commands…"
+            placeholder="Search commands"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 outline-none"
+            className="flex-1 bg-transparent text-sm text-[#eef0f5] placeholder-[#7a8296] outline-none"
           />
-          <kbd className="text-[10px] font-mono bg-zinc-800 text-zinc-400 border border-white/10 px-1.5 py-0.5 rounded">
-            ESC
+          <kbd className="draft-keycap text-xs px-1.5 py-0.5">
+            Esc
           </kbd>
         </div>
 
         {/* Results */}
         <div ref={listRef} className="max-h-96 overflow-y-auto py-2">
           {filtered.length === 0 ? (
-            <div className="py-10 text-center text-zinc-600 text-sm">
+            <div className="py-10 text-center text-[#7a8296] text-sm">
               No commands found
             </div>
           ) : (
             groups.map((group) => {
               const groupCommands = filtered.filter((c) => c.group === group);
               return (
-                <div key={group}>
-                  <p className="px-4 py-2 text-[10px] font-medium text-zinc-500">
+                <div key={group} className="mt-2 first:mt-0">
+                  <p className="px-4 py-1.5 text-xs font-medium text-[#7a8296]">
                     {group}
                   </p>
                   {groupCommands.map((cmd) => {
@@ -280,30 +276,34 @@ export function CommandPalette({
                         data-active={isActive}
                         onMouseEnter={() => setActiveIndex(itemIndex)}
                         onClick={cmd.action}
-                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
-                          isActive ? "bg-indigo-500/15" : "hover:bg-white/5"
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors cursor-pointer ${
+                          isActive ? "bg-[#1a1e28]" : "hover:bg-white/[0.04]"
                         }`}
                       >
-                        <span className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center ${
-                          isActive ? "bg-indigo-500/30 text-indigo-300" : "bg-zinc-800 text-zinc-400"
-                        }`}>
+                        <span
+                          className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center border ${
+                            isActive
+                              ? "bg-[#2f6fed]/20 border-[#2f6fed]/40 text-[#75a7ff]"
+                              : "bg-[#1a1e28] border-white/[0.08] text-[#a3a9b8]"
+                          }`}
+                        >
                           {cmd.icon}
                         </span>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${isActive ? "text-white" : "text-zinc-300"}`}>
+                          <p className={`text-sm font-medium ${isActive ? "text-[#eef0f5]" : "text-[#a3a9b8]"}`}>
                             {cmd.label}
                           </p>
                           {cmd.description && (
-                            <p className="text-[11px] text-zinc-600 truncate">{cmd.description}</p>
+                            <p className="text-xs text-[#7a8296] truncate">{cmd.description}</p>
                           )}
                         </div>
                         {cmd.shortcut && (
-                          <kbd className="text-[10px] font-mono bg-zinc-800 text-zinc-500 border border-white/10 px-1.5 py-0.5 rounded flex-shrink-0">
+                          <kbd className="draft-keycap text-xs px-1.5 py-0.5 shrink-0">
                             {cmd.shortcut}
                           </kbd>
                         )}
                         {isActive && (
-                          <kbd className="text-[10px] font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-1.5 py-0.5 rounded flex-shrink-0">
+                          <kbd className="text-xs font-mono bg-[#2f6fed]/20 text-[#75a7ff] border border-[#2f6fed]/40 px-1.5 py-0.5 rounded shrink-0">
                             ↵
                           </kbd>
                         )}
@@ -317,18 +317,18 @@ export function CommandPalette({
         </div>
 
         {/* Footer hint */}
-        <div className="border-t border-white/10 px-4 py-2 flex items-center gap-4">
-          <span className="text-[10px] text-zinc-600">
-            <kbd className="font-mono bg-zinc-800 border border-white/10 px-1 py-0.5 rounded mr-1">↑↓</kbd>
-            navigate
+        <div className="border-t border-white/[0.08] bg-[#07080d] px-4 py-2.5 flex items-center gap-4 text-xs text-[#7a8296]">
+          <span className="flex items-center gap-1.5">
+            <kbd className="draft-keycap px-1.5 py-0.5">↑↓</kbd>
+            <span>Navigate</span>
           </span>
-          <span className="text-[10px] text-zinc-600">
-            <kbd className="font-mono bg-zinc-800 border border-white/10 px-1 py-0.5 rounded mr-1">↵</kbd>
-            select
+          <span className="flex items-center gap-1.5">
+            <kbd className="draft-keycap px-1.5 py-0.5">↵</kbd>
+            <span>Select</span>
           </span>
-          <span className="text-[10px] text-zinc-600">
-            <kbd className="font-mono bg-zinc-800 border border-white/10 px-1 py-0.5 rounded mr-1">esc</kbd>
-            close
+          <span className="flex items-center gap-1.5">
+            <kbd className="draft-keycap px-1.5 py-0.5">Esc</kbd>
+            <span>Close</span>
           </span>
         </div>
       </div>
