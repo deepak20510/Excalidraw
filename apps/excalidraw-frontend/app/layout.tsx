@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import "@/components/scrawlkit/styles.css";
 
 const geist = Geist({
   subsets: ["latin"],
