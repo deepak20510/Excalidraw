@@ -1,6 +1,7 @@
 import type { Tool } from "@/components/Canvas";
 import { getExistingShapes } from "./http";
 import rough from "roughjs";
+import type { CanvasTheme } from "./themes";
 
 export type ShapeStyle = {
   strokeColor: string;
@@ -151,8 +152,12 @@ export class Game {
   public onSelectionChange?: (selectedShape: Shape | null) => void;
   public onZoomChange?: (scale: number) => void;
   public onToolChange?: (tool: Tool) => void;
+  private canvasBg = "#07080f";
+  private defaultStrokeColor = "#f2efe9";
+  private minimapBg = "rgba(15, 18, 34, 0.9)";
+
   private activeStyle: ShapeStyle = {
-    strokeColor: "#ffffff",
+    strokeColor: "#f2efe9",
     fillColor: "transparent",
     strokeWidth: 2,
     opacity: 1,
@@ -338,6 +343,22 @@ export class Game {
     return this.activeStyle;
   }
 
+  public setTheme(theme: CanvasTheme) {
+    const prevDefault = this.defaultStrokeColor;
+    this.canvasBg = theme.canvasBg;
+    this.defaultStrokeColor = theme.defaultStroke;
+    this.minimapBg = theme.minimapBg;
+    if (
+      this.activeStyle.strokeColor === prevDefault ||
+      this.activeStyle.strokeColor === "#ffffff"
+    ) {
+      this.activeStyle = { ...this.activeStyle, strokeColor: theme.defaultStroke };
+    }
+    this.requestRender();
+    this.requestOverlayRender();
+    this.drawMinimap(true);
+  }
+
   public updateActiveStyle(properties: Partial<ShapeStyle>) {
     this.activeStyle = { ...this.activeStyle, ...properties };
   }
@@ -347,7 +368,7 @@ export class Game {
       const shape = this.existingShapes[this.selectedShapeIndex]!;
       if (!shape.style) {
         shape.style = {
-          strokeColor: "#ffffff",
+          strokeColor: this.defaultStrokeColor,
           fillColor: "transparent",
           strokeWidth: 2,
           opacity: 1,
@@ -1009,7 +1030,7 @@ export class Game {
   renderCanvas() {
     // Reset transform to identity so fillRect covers the whole physical canvas
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.fillStyle = "#09090b";
+    this.ctx.fillStyle = this.canvasBg;
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
     // Global smoothing & rendering quality
@@ -1052,7 +1073,7 @@ export class Game {
 
       // Default styles if shape has no style properties
       const style = shape.style || {
-        strokeColor: "#ffffff",
+        strokeColor: this.defaultStrokeColor,
         fillColor: "transparent",
         strokeWidth: 2,
         opacity: 1,
@@ -1503,7 +1524,7 @@ export class Game {
 
     // Clear
     mc.clearRect(0, 0, mw, mh);
-    mc.fillStyle = "rgba(15, 15, 20, 0.88)";
+    mc.fillStyle = this.minimapBg;
     mc.fillRect(0, 0, mw, mh);
 
     // Viewport bounds in world space
@@ -1544,7 +1565,7 @@ export class Game {
     // Draw shapes as filled blobs
     mc.save();
     for (const shape of this.existingShapes) {
-      const color = shape.style?.strokeColor ?? "#ffffff";
+      const color = shape.style?.strokeColor ?? this.defaultStrokeColor;
       mc.strokeStyle = color;
       mc.fillStyle = color;
       mc.globalAlpha = 0.6;
@@ -2532,8 +2553,8 @@ export class Game {
 
     const offCtx = offscreen.getContext("2d")!;
 
-    // Black background (matches the live canvas)
-    offCtx.fillStyle = "#000000";
+    // Background (matches the live canvas theme)
+    offCtx.fillStyle = this.canvasBg;
     offCtx.fillRect(0, 0, offscreen.width, offscreen.height);
 
     // Apply scale to map world coords → offscreen pixels
@@ -2545,7 +2566,7 @@ export class Game {
     // Draw every shape (clean — no selection, no cursors)
     this.existingShapes.forEach((shape) => {
       const style = shape.style || {
-        strokeColor: "#ffffff",
+        strokeColor: this.defaultStrokeColor,
         fillColor: "transparent",
         strokeWidth: 2,
         opacity: 1,

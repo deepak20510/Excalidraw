@@ -21,8 +21,16 @@ import {
   Type,
   Undo2,
   Lock,
+  Palette,
+  Check,
 } from "lucide-react";
 import { Game, Shape } from "@/draw/Game";
+import {
+  CANVAS_THEMES,
+  CANVAS_THEME_STORAGE_KEY,
+  getCanvasTheme,
+  type CanvasThemeId,
+} from "@/draw/themes";
 import { CollaborationPanel, PresenceMember } from "./CollaborationPanel";
 import { CommandPalette } from "./CommandPalette";
 import { HTTP_BACKEND } from "@/config";
@@ -46,28 +54,6 @@ export type Tool =
   | "pencil"
   | "text"
   | "eraser";
-
-const STROKE_PRESETS = [
-  "#ffffff",
-  "#94a3b8",
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#06b6d4",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
-];
-
-const FILL_PRESETS = [
-  "rgba(239, 68, 68, 0.3)",
-  "rgba(249, 115, 22, 0.3)",
-  "rgba(234, 179, 8, 0.3)",
-  "rgba(34, 197, 94, 0.3)",
-  "rgba(59, 130, 246, 0.3)",
-  "rgba(168, 85, 247, 0.3)",
-];
 
 export function Canvas({
   roomId,
@@ -101,6 +87,10 @@ export function Canvas({
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [isLocked, setIsLocked] = useState(initialIsLocked);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const [themeId, setThemeId] = useState<CanvasThemeId>("default");
+  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+  const activeTheme = getCanvasTheme(themeId);
 
   // Collaboration Panel & Role state
   const [presenceMembers, setPresenceMembers] = useState<PresenceMember[]>([]);
@@ -126,6 +116,37 @@ export function Canvas({
   useEffect(() => {
     game?.setTool(selectedTool);
   }, [selectedTool, game]);
+
+  // Hydrate saved canvas theme from localStorage on mount
+  useEffect(() => {
+    const saved = window.localStorage.getItem(CANVAS_THEME_STORAGE_KEY);
+    if (saved) {
+      setThemeId(getCanvasTheme(saved).id);
+    }
+  }, []);
+
+  // Apply active theme to Game instance
+  useEffect(() => {
+    game?.setTheme(activeTheme);
+  }, [game, activeTheme]);
+
+  // Close theme menu on outside click
+  useEffect(() => {
+    if (!isThemeMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setIsThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [isThemeMenuOpen]);
+
+  const handleSelectTheme = useCallback((nextId: CanvasThemeId) => {
+    setThemeId(nextId);
+    window.localStorage.setItem(CANVAS_THEME_STORAGE_KEY, nextId);
+    setIsThemeMenuOpen(false);
+  }, []);
 
   // Handle socket updates (e.g. on reconnect) without recreating game instance
   useEffect(() => {
@@ -389,7 +410,10 @@ export function Canvas({
   const canDraw = permission === 'admin' || permission === 'editor';
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative bg-[#07080c] select-none font-sans">
+    <div
+      className="h-screen w-screen overflow-hidden relative select-none font-sans"
+      style={{ backgroundColor: activeTheme.canvasBg }}
+    >
       {/* Base Layer: Committed RoughJS Shapes & Canvas Background */}
       <canvas
         ref={canvasRef}
@@ -434,14 +458,72 @@ export function Canvas({
         canDraw={canDraw}
       />
 
-      {/* Zoom Controls */}
-      <ZoomControls
-        zoomLevel={zoomLevel}
-        onZoomIn={() => game?.zoomIn()}
-        onZoomOut={() => game?.zoomOut()}
-        onResetZoom={() => game?.resetZoom()}
-        onFitToScreen={() => game?.fitToScreen()}
-      />
+      {/* Zoom & Theme Controls */}
+      <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2">
+        <ZoomControls
+          zoomLevel={zoomLevel}
+          onZoomIn={() => game?.zoomIn()}
+          onZoomOut={() => game?.zoomOut()}
+          onResetZoom={() => game?.resetZoom()}
+          onFitToScreen={() => game?.fitToScreen()}
+        />
+
+        <div className="relative" ref={themeMenuRef}>
+          <button
+            type="button"
+            title="Canvas theme"
+            onClick={() => setIsThemeMenuOpen((v) => !v)}
+            className="draft-surface draft-control h-10 px-3 flex items-center gap-2 text-xs font-medium text-[#f2efe9] hover:border-white/25 cursor-pointer"
+          >
+            <Palette size={14} strokeWidth={1.5} className="text-[#ffd84d]" />
+            <span className="hidden sm:inline">{activeTheme.name}</span>
+          </button>
+
+          {isThemeMenuOpen && (
+            <div className="absolute bottom-12 left-0 w-52 draft-surface rounded-2xl p-1.5 z-50">
+              <p className="px-2.5 py-1.5 text-xs font-medium text-[#727a94]">
+                Canvas theme
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {CANVAS_THEMES.map((t) => {
+                  const selected = t.id === activeTheme.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => handleSelectTheme(t.id)}
+                      className={`draft-control w-full flex items-center justify-between px-2.5 py-2 text-xs text-left cursor-pointer ${
+                        selected
+                          ? "bg-[#ffd84d] text-[#14183a] font-medium"
+                          : "text-[#a6adc2] hover:text-[#f2efe9] hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="w-3.5 h-3.5 rounded-full border border-white/25 shrink-0"
+                          style={{ backgroundColor: t.canvasBg }}
+                        />
+                        <span>{t.name}</span>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: t.defaultStroke }}
+                        />
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: t.strokePresets[7] ?? t.defaultStroke }}
+                        />
+                        {selected && <Check size={12} strokeWidth={2} className="ml-1" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Minimap */}
       <div className="fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden draft-surface hover:border-white/[0.24]">
@@ -481,6 +563,8 @@ export function Canvas({
         isAdmin={isAdmin}
         isLocked={isLocked}
         roomId={roomId}
+        currentThemeId={themeId}
+        onSelectTheme={handleSelectTheme}
         onExportPNG={() => game?.exportAsPNG()}
         onUndo={() => game?.undo()}
         onRedo={() => game?.redo()}
@@ -513,14 +597,14 @@ export function Canvas({
               Stroke color
             </span>
             <div className="grid grid-cols-6 gap-2 items-center">
-              {STROKE_PRESETS.map((c) => (
+              {activeTheme.strokePresets.map((c) => (
                 <button
                   key={c}
                   onClick={() =>
                     game?.updateSelectedShapeStyle({ strokeColor: c })
                   }
                   className={`w-6 h-6 rounded-full border transition-all duration-150 flex items-center justify-center cursor-pointer ${
-                    (selectedShape.style?.strokeColor || "#ffffff") === c
+                    (selectedShape.style?.strokeColor || activeTheme.defaultStroke) === c
                       ? "ring-2 ring-[#ffd84d] ring-offset-2 ring-offset-[#111426] border-white"
                       : "border-white/20 hover:border-white/45"
                   }`}
@@ -570,7 +654,7 @@ export function Canvas({
                 <div className="absolute inset-0 bg-[#e5484d]/80 w-full h-0.5 top-1/2 -translate-y-1/2 rotate-45" />
               </button>
 
-              {FILL_PRESETS.map((c) => (
+              {activeTheme.fillPresets.map((c) => (
                 <button
                   key={c}
                   onClick={() =>
@@ -942,7 +1026,7 @@ const ZoomControls = memo(function ZoomControls({
   onFitToScreen: () => void;
 }) {
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 draft-surface rounded-2xl">
+    <div className="flex items-center gap-1 p-1 draft-surface rounded-2xl">
       <button
         title="Zoom out"
         onClick={onZoomOut}

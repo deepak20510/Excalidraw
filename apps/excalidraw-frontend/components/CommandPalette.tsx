@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search,
   Plus,
   Download,
-  Sun,
-  Moon,
   Link,
   Home,
   Undo2,
@@ -16,8 +14,11 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize2,
+  Palette,
+  Check,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { CANVAS_THEMES, type CanvasThemeId } from "@/draw/themes";
 
 interface Command {
   id: string;
@@ -36,6 +37,8 @@ interface CommandPaletteProps {
   isAdmin: boolean;
   isLocked: boolean;
   roomId: string;
+  currentThemeId: CanvasThemeId;
+  onSelectTheme: (id: CanvasThemeId) => void;
   onExportPNG: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -46,23 +49,13 @@ interface CommandPaletteProps {
   onCreateRoom: () => void;
 }
 
-function useTheme() {
-  const [dark, setDark] = useState(true);
-  const toggle = useCallback(() => {
-    setDark((v) => {
-      const next = !v;
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
-  }, []);
-  return { dark, toggle };
-}
-
 export function CommandPalette({
   isOpen,
   onClose,
   isAdmin,
   isLocked,
+  currentThemeId,
+  onSelectTheme,
   onExportPNG,
   onUndo,
   onRedo,
@@ -77,7 +70,6 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { dark, toggle: toggleTheme } = useTheme();
 
   const commands: Command[] = [
     {
@@ -107,14 +99,6 @@ export function CommandPalette({
         navigator.clipboard.writeText(window.location.href);
         onClose();
       },
-    },
-    {
-      id: "toggle-theme",
-      label: dark ? "Switch to light mode" : "Switch to dark mode",
-      description: "Toggle the canvas theme",
-      icon: dark ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />,
-      group: "View",
-      action: () => { toggleTheme(); onClose(); },
     },
     {
       id: "zoom-in",
@@ -174,6 +158,14 @@ export function CommandPalette({
       group: "Navigation",
       action: () => { onClose(); router.push("/"); },
     },
+    ...CANVAS_THEMES.map((t) => ({
+      id: `theme-${t.id}`,
+      label: `Theme: ${t.name}`,
+      description: t.isDark ? "Dark canvas & stroke palette" : "Light canvas & stroke palette",
+      icon: currentThemeId === t.id ? <Check size={16} strokeWidth={1.75} /> : <Palette size={16} strokeWidth={1.5} />,
+      group: "Themes",
+      action: () => { onSelectTheme(t.id); onClose(); },
+    })),
   ];
 
   const filtered = commands.filter((cmd) => {
