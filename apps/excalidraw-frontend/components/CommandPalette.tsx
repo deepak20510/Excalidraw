@@ -277,24 +277,24 @@ export function CommandPalette({
                         onMouseEnter={() => setActiveIndex(itemIndex)}
                         onClick={cmd.action}
                         className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors cursor-pointer ${
-                          isActive ? "bg-[#1a1e28]" : "hover:bg-white/[0.04]"
+                          isActive ? "bg-[#191e38]" : "hover:bg-white/[0.04]"
                         }`}
                       >
                         <span
-                          className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center border ${
+                          className={`shrink-0 w-7 h-7 rounded-lg flex items-center justify-center border transition-colors ${
                             isActive
-                              ? "bg-[#2f6fed]/20 border-[#2f6fed]/40 text-[#75a7ff]"
-                              : "bg-[#1a1e28] border-white/[0.08] text-[#a3a9b8]"
+                              ? "bg-[#ffd84d] border-[#ffd84d] text-[#14183a]"
+                              : "bg-[#191e38] border-white/[0.12] text-[#a6adc2]"
                           }`}
                         >
                           {cmd.icon}
                         </span>
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${isActive ? "text-[#eef0f5]" : "text-[#a3a9b8]"}`}>
+                          <p className={`text-sm font-medium ${isActive ? "text-[#f2efe9]" : "text-[#a6adc2]"}`}>
                             {cmd.label}
                           </p>
                           {cmd.description && (
-                            <p className="text-xs text-[#7a8296] truncate">{cmd.description}</p>
+                            <p className="text-xs text-[#727a94] truncate">{cmd.description}</p>
                           )}
                         </div>
                         {cmd.shortcut && (
@@ -303,7 +303,7 @@ export function CommandPalette({
                           </kbd>
                         )}
                         {isActive && (
-                          <kbd className="text-xs font-mono bg-[#2f6fed]/20 text-[#75a7ff] border border-[#2f6fed]/40 px-1.5 py-0.5 rounded shrink-0">
+                          <kbd className="text-xs font-mono bg-[#ffd84d]/15 text-[#ffd84d] border border-[#ffd84d]/40 px-1.5 py-0.5 rounded shrink-0">
                             ↵
                           </kbd>
                         )}

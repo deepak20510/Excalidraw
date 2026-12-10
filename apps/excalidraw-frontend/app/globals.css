@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --studio-950: #07080c;
-  --studio-900: #0a0b0f;
-  --studio-850: #11131a;
-  --studio-800: #181b24;
-  --studio-line: rgba(242, 239, 233, 0.08);
-  --studio-line-strong: rgba(242, 239, 233, 0.14);
+  --studio-950: #07080f;
+  --studio-900: #0a0c16;
+  --studio-850: #111426;
+  --studio-800: #191e38;
+  --studio-line: rgba(242, 239, 233, 0.14);
+  --studio-line-strong: rgba(242, 239, 233, 0.22);
   --studio-text: #f2efe9;
-  --studio-secondary: #9ea4b3;
-  --studio-muted: #686f82;
-  --cobalt: #3b76f6;
-  --cobalt-hover: #4d85f8;
+  --studio-secondary: #a6adc2;
+  --studio-muted: #727a94;
+  --cobalt: #2742d6;
+  --cobalt-hover: #3552e6;
   --cobalt-ink: #7eb0ff;
-  --semantic-positive: #4cc38a;
+  --sun: #ffd84d;
+  --ink: #14183a;
+  --semantic-positive: #3ed6a3;
   --semantic-negative: #e5484d;
   --semantic-warning: #d99b26;
   --background: var(--studio-900);
@@ -80,20 +82,25 @@ input:focus-visible {
 
 .draft-surface {
   background: var(--studio-850);
-  border: 1px solid var(--studio-line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--studio-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    4px 4px 0 rgba(3, 5, 16, 0.85);
+  transition: border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
 .draft-control {
-  border-radius: 8px;
-  transition: color 150ms var(--ease-out),
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    transform 150ms var(--ease-out);
+  border-radius: 10px;
+  transition: color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
 }
 
 .draft-control:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(1px, 1px) scale(0.98);
 }
 
 .draft-grid {

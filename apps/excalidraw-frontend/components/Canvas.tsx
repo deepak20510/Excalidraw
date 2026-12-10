@@ -407,7 +407,7 @@ export function Canvas({
 
       {/* View-Only / Locked overlay banner */}
       {!canDraw && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 draft-surface border-[#e5484d]/30 text-[#f2efe9] text-xs font-medium px-4 py-2 rounded-lg">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 draft-surface border-[#e5484d]/40 text-[#f2efe9] text-xs font-medium px-4 py-2 rounded-xl">
           <Lock size={14} strokeWidth={1.5} className="text-[#e5484d]" />
           <span>
             {permission === "locked_viewer"
@@ -418,7 +418,7 @@ export function Canvas({
             <button
               onClick={handleSendPermissionRequest}
               disabled={permission === "viewer_requested"}
-              className="bg-[#3b76f6] hover:bg-[#4d85f8] text-white text-xs px-2.5 py-1 rounded-md transition-colors font-medium disabled:opacity-50 cursor-pointer"
+              className="draft-control bg-[#ffd84d] hover:bg-[#ffe170] text-[#14183a] text-xs px-2.5 py-1 rounded-lg font-medium disabled:opacity-50 cursor-pointer"
             >
               {permission === "viewer_requested" ? "Request pending" : "Ask for permission"}
             </button>
@@ -444,7 +444,7 @@ export function Canvas({
       />
 
       {/* Minimap */}
-      <div className="fixed bottom-4 right-4 z-40 rounded-xl overflow-hidden draft-surface hover:border-white/[0.16] transition-colors">
+      <div className="fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden draft-surface hover:border-white/[0.24]">
         <canvas
           ref={minimapRef}
           width={200}
@@ -493,23 +493,23 @@ export function Canvas({
 
       {/* Left-Side Properties Panel */}
       {selectedShape && canDraw && (
-        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
+        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-2xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+          <div className="flex items-center justify-between border-b border-white/[0.12] pb-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#3b76f6]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ffd84d]" />
               <h3 className="text-sm font-medium text-[#f2efe9]">
                 Shape properties
               </h3>
             </div>
-            <span className="text-xs font-mono capitalize bg-[#3b76f6]/15 text-[#7eb0ff] border border-[#3b76f6]/30 px-2 py-0.5 rounded-md">
+            <span className="text-xs font-mono capitalize bg-[#ffd84d]/15 text-[#ffd84d] border border-[#ffd84d]/30 px-2 py-0.5 rounded-md">
               {selectedShape.type}
             </span>
           </div>
 
           {/* Stroke Color (10 Swatches + Custom Picker) */}
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-[#9ea4b3]">
+            <span className="text-xs font-medium text-[#a6adc2]">
               Stroke color
             </span>
             <div className="grid grid-cols-6 gap-2 items-center">
@@ -519,10 +519,10 @@ export function Canvas({
                   onClick={() =>
                     game?.updateSelectedShapeStyle({ strokeColor: c })
                   }
-                  className={`w-6 h-6 rounded-full border transition-colors flex items-center justify-center cursor-pointer ${
+                  className={`w-6 h-6 rounded-full border transition-all duration-150 flex items-center justify-center cursor-pointer ${
                     (selectedShape.style?.strokeColor || "#ffffff") === c
-                      ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white"
-                      : "border-white/20 hover:border-white/40"
+                      ? "ring-2 ring-[#ffd84d] ring-offset-2 ring-offset-[#111426] border-white"
+                      : "border-white/20 hover:border-white/45"
                   }`}
                   style={{ backgroundColor: c }}
                   title={c}
@@ -530,10 +530,10 @@ export function Canvas({
               ))}
               {/* Custom Color Input */}
               <label
-                className="w-6 h-6 rounded-full border border-white/20 bg-[#181b24] hover:border-white/40 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
+                className="w-6 h-6 rounded-full border border-white/20 bg-[#191e38] hover:border-white/45 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
                 title="Custom stroke color"
               >
-                <Plus size={12} strokeWidth={1.5} className="text-[#9ea4b3] pointer-events-none" />
+                <Plus size={12} strokeWidth={1.5} className="text-[#a6adc2] pointer-events-none" />
                 <input
                   type="color"
                   value={selectedShape.style?.strokeColor || "#ffffff"}
@@ -550,7 +550,7 @@ export function Canvas({
 
           {/* Fill Color + Custom Picker */}
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-[#9ea4b3]">
+            <span className="text-xs font-medium text-[#a6adc2]">
               Fill color
             </span>
             <div className="grid grid-cols-7 gap-2 items-center">
@@ -559,11 +559,11 @@ export function Canvas({
                 onClick={() =>
                   game?.updateSelectedShapeStyle({ fillColor: "transparent" })
                 }
-                className={`w-6 h-6 rounded-full border relative overflow-hidden transition-colors cursor-pointer ${
+                className={`w-6 h-6 rounded-full border relative overflow-hidden transition-all duration-150 cursor-pointer ${
                   (selectedShape.style?.fillColor || "transparent") ===
                   "transparent"
-                    ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white bg-[#181b24]"
-                    : "border-white/20 bg-[#181b24] hover:border-white/40"
+                    ? "ring-2 ring-[#ffd84d] ring-offset-2 ring-offset-[#111426] border-white bg-[#191e38]"
+                    : "border-white/20 bg-[#191e38] hover:border-white/45"
                 }`}
                 title="Transparent fill"
               >
@@ -576,10 +576,10 @@ export function Canvas({
                   onClick={() =>
                     game?.updateSelectedShapeStyle({ fillColor: c })
                   }
-                  className={`w-6 h-6 rounded-full border transition-colors cursor-pointer ${
+                  className={`w-6 h-6 rounded-full border transition-all duration-150 cursor-pointer ${
                     (selectedShape.style?.fillColor || "transparent") === c
-                      ? "ring-2 ring-[#7eb0ff] ring-offset-2 ring-offset-[#11131a] border-white"
-                      : "border-white/20 hover:border-white/40"
+                      ? "ring-2 ring-[#ffd84d] ring-offset-2 ring-offset-[#111426] border-white"
+                      : "border-white/20 hover:border-white/45"
                   }`}
                   style={{ backgroundColor: c }}
                   title={c}
@@ -588,10 +588,10 @@ export function Canvas({
 
               {/* Custom Fill Color Input */}
               <label
-                className="w-6 h-6 rounded-full border border-white/20 bg-[#181b24] hover:border-white/40 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
+                className="w-6 h-6 rounded-full border border-white/20 bg-[#191e38] hover:border-white/45 cursor-pointer overflow-hidden relative flex items-center justify-center transition-colors"
                 title="Custom fill color"
               >
-                <Plus size={12} strokeWidth={1.5} className="text-[#9ea4b3] pointer-events-none" />
+                <Plus size={12} strokeWidth={1.5} className="text-[#a6adc2] pointer-events-none" />
                 <input
                   type="color"
                   value={
@@ -613,7 +613,7 @@ export function Canvas({
 
           {/* Fill Style (Solid / Hatch / Cross-Hatch) */}
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-[#9ea4b3]">
+            <span className="text-xs font-medium text-[#a6adc2]">
               Fill style
             </span>
             <div className="grid grid-cols-3 gap-1.5">
@@ -632,10 +632,10 @@ export function Canvas({
                         fillStyle: style.val as "solid" | "hatch" | "cross-hatch",
                       })
                     }
-                    className={`py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    className={`draft-control py-1.5 text-xs font-medium border cursor-pointer ${
                       isSelected
-                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
-                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
+                        ? "bg-[#ffd84d] border-[#ffd84d] text-[#14183a] shadow-[2px_2px_0_rgba(3,5,16,0.65)]"
+                        : "bg-[#191e38] border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] hover:border-white/25"
                     }`}
                   >
                     {style.label}
@@ -648,7 +648,7 @@ export function Canvas({
           {/* Stroke Width (Visual line thickness preview) */}
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-medium text-[#9ea4b3]">Stroke width</span>
+              <span className="font-medium text-[#a6adc2]">Stroke width</span>
               <span className="text-[#f2efe9] font-mono tabular-nums">
                 {selectedShape.style?.strokeWidth ?? 2}px
               </span>
@@ -669,10 +669,10 @@ export function Canvas({
                     onClick={() =>
                       game?.updateSelectedShapeStyle({ strokeWidth: w.val })
                     }
-                    className={`h-8 px-3 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                    className={`draft-control h-8 px-3 flex items-center justify-center border cursor-pointer ${
                       isSelected
-                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
-                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
+                        ? "bg-[#ffd84d] border-[#ffd84d] text-[#14183a] shadow-[2px_2px_0_rgba(3,5,16,0.65)]"
+                        : "bg-[#191e38] border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] hover:border-white/25"
                     }`}
                   >
                     <span className={`w-full rounded-full bg-current ${w.heightClass}`} />
@@ -684,7 +684,7 @@ export function Canvas({
 
           {/* Stroke Style (Visual line dash preview) */}
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-[#9ea4b3]">
+            <span className="text-xs font-medium text-[#a6adc2]">
               Stroke style
             </span>
             <div className="grid grid-cols-3 gap-1.5">
@@ -705,10 +705,10 @@ export function Canvas({
                     onClick={() =>
                       game?.updateSelectedShapeStyle({ strokeStyle: s.val })
                     }
-                    className={`h-8 px-3 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                    className={`draft-control h-8 px-3 flex items-center justify-center border cursor-pointer ${
                       isSelected
-                        ? "bg-[#3b76f6]/20 border-[#3b76f6] text-[#7eb0ff]"
-                        : "bg-[#181b24] border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9]"
+                        ? "bg-[#ffd84d] border-[#ffd84d] text-[#14183a] shadow-[2px_2px_0_rgba(3,5,16,0.65)]"
+                        : "bg-[#191e38] border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] hover:border-white/25"
                     }`}
                   >
                     <svg viewBox="0 0 40 4" className="w-full h-1 overflow-visible">
@@ -732,7 +732,7 @@ export function Canvas({
           {/* Opacity Slider */}
           <div className="flex flex-col gap-2">
             <div className="flex justify-between text-xs">
-              <span className="font-medium text-[#9ea4b3]">Opacity</span>
+              <span className="font-medium text-[#a6adc2]">Opacity</span>
               <span className="text-[#f2efe9] font-mono tabular-nums">
                 {Math.round((selectedShape.style?.opacity ?? 1) * 100)}%
               </span>
@@ -748,19 +748,19 @@ export function Canvas({
                   opacity: Number(e.target.value),
                 })
               }
-              className="w-full accent-[#3b76f6] h-1.5 bg-[#181b24] rounded-lg cursor-pointer"
+              className="w-full accent-[#ffd84d] h-1.5 bg-[#191e38] rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Layer Controls */}
-          <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.08]">
-            <span className="text-xs font-medium text-[#9ea4b3]">
+          <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.12]">
+            <span className="text-xs font-medium text-[#a6adc2]">
               Layer order
             </span>
             <div className="grid grid-cols-4 gap-1.5">
               <button
                 onClick={() => game?.bringToFront()}
-                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                className="draft-control flex flex-col items-center justify-center p-2 bg-[#191e38] hover:bg-[#22294a] border border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] text-xs cursor-pointer"
                 title="Bring to front"
               >
                 <ChevronsUp size={14} strokeWidth={1.5} />
@@ -768,7 +768,7 @@ export function Canvas({
               </button>
               <button
                 onClick={() => game?.bringForward()}
-                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                className="draft-control flex flex-col items-center justify-center p-2 bg-[#191e38] hover:bg-[#22294a] border border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] text-xs cursor-pointer"
                 title="Bring forward"
               >
                 <ArrowUp size={14} strokeWidth={1.5} />
@@ -776,7 +776,7 @@ export function Canvas({
               </button>
               <button
                 onClick={() => game?.sendBackward()}
-                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                className="draft-control flex flex-col items-center justify-center p-2 bg-[#191e38] hover:bg-[#22294a] border border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] text-xs cursor-pointer"
                 title="Send backward"
               >
                 <ArrowDown size={14} strokeWidth={1.5} />
@@ -784,7 +784,7 @@ export function Canvas({
               </button>
               <button
                 onClick={() => game?.sendToBack()}
-                className="flex flex-col items-center justify-center p-2 rounded-lg bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#9ea4b3] hover:text-[#f2efe9] transition-colors text-xs cursor-pointer"
+                className="draft-control flex flex-col items-center justify-center p-2 bg-[#191e38] hover:bg-[#22294a] border border-white/[0.12] text-[#a6adc2] hover:text-[#f2efe9] text-xs cursor-pointer"
                 title="Send to back"
               >
                 <ChevronsDown size={14} strokeWidth={1.5} />
@@ -811,7 +811,7 @@ const Topbar = memo(function Topbar({
 }) {
   return (
     <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-1 p-1.5 rounded-xl draft-surface">
+      <div className="flex items-center gap-1 p-1.5 rounded-2xl draft-surface">
         {/* Selection & Pan — always available */}
         <IconButton
           onClick={() => setSelectedTool("select")}
@@ -942,41 +942,41 @@ const ZoomControls = memo(function ZoomControls({
   onFitToScreen: () => void;
 }) {
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 draft-surface rounded-xl">
+    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-1 p-1 draft-surface rounded-2xl">
       <button
         title="Zoom out"
         onClick={onZoomOut}
-        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
+        className="draft-control w-8 h-8 flex items-center justify-center text-[#a6adc2] hover:text-[#f2efe9] hover:bg-white/[0.08] cursor-pointer"
       >
         <Minus size={14} strokeWidth={1.5} />
       </button>
 
-      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.12] mx-0.5" />
 
       <button
         title="Reset zoom (100%)"
         onClick={onResetZoom}
-        className="px-2 h-8 flex items-center justify-center rounded-lg text-xs font-mono tabular-nums font-medium text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
+        className="draft-control px-2.5 h-8 flex items-center justify-center text-xs font-mono tabular-nums font-medium text-[#f2efe9] hover:bg-white/[0.08] cursor-pointer"
       >
         {zoomLevel}%
       </button>
 
-      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.12] mx-0.5" />
 
       <button
         title="Zoom in"
         onClick={onZoomIn}
-        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
+        className="draft-control w-8 h-8 flex items-center justify-center text-[#a6adc2] hover:text-[#f2efe9] hover:bg-white/[0.08] cursor-pointer"
       >
         <Plus size={14} strokeWidth={1.5} />
       </button>
 
-      <div className="w-px h-4 bg-white/[0.08] mx-0.5" />
+      <div className="w-px h-4 bg-white/[0.12] mx-0.5" />
 
       <button
         title="Fit all shapes to screen"
         onClick={onFitToScreen}
-        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#9ea4b3] hover:text-[#f2efe9] hover:bg-white/[0.06] transition-colors cursor-pointer"
+        className="draft-control w-8 h-8 flex items-center justify-center text-[#a6adc2] hover:text-[#f2efe9] hover:bg-white/[0.08] cursor-pointer"
       >
         <Maximize2 size={14} strokeWidth={1.5} />
       </button>

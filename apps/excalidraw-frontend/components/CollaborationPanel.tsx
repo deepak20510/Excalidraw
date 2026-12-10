@@ -101,22 +101,22 @@ export const CollaborationPanel = memo(function CollaborationPanel({
 
   return (
     <div className="fixed top-4 right-4 z-50 w-72 max-w-[calc(100vw-2rem)]">
-      <div className="draft-surface rounded-xl overflow-hidden">
+      <div className="draft-surface rounded-2xl overflow-hidden">
         {/* Top bar */}
         <button
           type="button"
-          className="w-full flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/[0.04] transition-colors text-left"
+          className="w-full flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-white/[0.05] transition-colors text-left"
           onClick={() => setExpanded((v) => !v)}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#3b76f6] flex items-center justify-center shrink-0">
-              <Users size={16} strokeWidth={1.5} className="text-white" />
+            <div className="w-8 h-8 rounded-lg bg-[#ffd84d] flex items-center justify-center shrink-0 shadow-[2px_2px_0_rgba(3,5,16,0.65)]">
+              <Users size={16} strokeWidth={1.75} className="text-[#14183a]" />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-[#f2efe9] leading-tight truncate max-w-[140px]">
                 {roomName}
               </p>
-              <p className="text-xs text-[#686f82] tabular-nums">
+              <p className="text-xs text-[#727a94] tabular-nums">
                 {members.length} {members.length === 1 ? "member" : "members"} online
               </p>
             </div>
