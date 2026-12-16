@@ -67,7 +67,7 @@ export function Canvas({
   initialMemberRoles = {},
   initialShapes,
 }: {
-  socket: WebSocket;
+  socket: WebSocket | null;
   roomId: string;
   onReady?: () => void;
   userId?: string;
@@ -242,6 +242,8 @@ export function Canvas({
 
   // WS message handler for presence, room_locked, kicked, role_updated, permission_requested
   useEffect(() => {
+    if (!socket) return;
+
     function handleMessage(event: MessageEvent) {
       try {
         const data = JSON.parse(event.data);
@@ -306,20 +308,6 @@ export function Canvas({
     };
   }, [socket, roomId, userId, isAdmin, router]);
 
-  // Window resize listener
-  useEffect(() => {
-    function handleResize() {
-      if (canvasRef.current && game) {
-        canvasRef.current.width = window.innerWidth;
-        canvasRef.current.height = window.innerHeight;
-        game.updateCanvasRect();
-        game.clearCanvas();
-      }
-    }
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [game]);
-
   // Global Ctrl+K listener for Command Palette
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -341,9 +329,9 @@ export function Canvas({
   }, [cursorPositions, game]);
 
   const handleKickUser = useCallback((targetUserId: string) => {
-    // WS kick
-    socket.send(JSON.stringify({ type: "kick_user", roomId, targetUserId }));
-    // HTTP kick (removes from DB)
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "kick_user", roomId, targetUserId }));
+    }
     const token = localStorage.getItem("token");
     if (token) {
       fetch(`${HTTP_BACKEND}/room/${roomId}/members/${targetUserId}`, {
@@ -355,7 +343,9 @@ export function Canvas({
 
   const handleToggleLock = useCallback(() => {
     const newLockState = !isLocked;
-    socket.send(JSON.stringify({ type: "lock_room", roomId, isLocked: newLockState }));
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "lock_room", roomId, isLocked: newLockState }));
+    }
     const token = localStorage.getItem("token");
     if (token) {
       fetch(`${HTTP_BACKEND}/room/${roomId}/lock`, {
@@ -368,7 +358,9 @@ export function Canvas({
 
   const handleSetRole = useCallback((targetUserId: string, role: "editor" | "viewer") => {
     setMemberRoles((prev) => ({ ...prev, [targetUserId]: role }));
-    socket.send(JSON.stringify({ type: "set_role", roomId, targetUserId, role }));
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: "set_role", roomId, targetUserId, role }));
+    }
     const token = localStorage.getItem("token");
     if (token) {
       fetch(`${HTTP_BACKEND}/room/${roomId}/members`, {
@@ -389,7 +381,7 @@ export function Canvas({
   }, []);
 
   const handleSendPermissionRequest = useCallback(() => {
-    if (socket.readyState === WebSocket.OPEN) {
+    if (socket?.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ type: "request_permission", roomId }));
       setHasRequestedPermission(true);
     }
@@ -526,7 +518,7 @@ export function Canvas({
       </div>
 
       {/* Minimap */}
-      <div className="fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden draft-surface hover:border-white/[0.24]">
+      <div className="hidden sm:block fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden draft-surface hover:border-white/[0.24]">
         <canvas
           ref={minimapRef}
           width={200}
@@ -577,7 +569,7 @@ export function Canvas({
 
       {/* Left-Side Properties Panel */}
       {selectedShape && canDraw && (
-        <div className="fixed left-4 top-20 w-72 max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-2xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
+        <div className="fixed left-2 sm:left-4 top-[4.5rem] sm:top-20 w-[calc(100vw-1rem)] sm:w-72 max-h-[calc(100dvh-9.5rem)] sm:max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-2xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/[0.12] pb-3">
             <div className="flex items-center gap-2">
@@ -894,8 +886,8 @@ const Topbar = memo(function Topbar({
   canDraw: boolean;
 }) {
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-      <div className="flex items-center gap-1 p-1.5 rounded-2xl draft-surface">
+    <div className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)]">
+      <div className="flex items-center gap-1 p-1.5 rounded-2xl draft-surface overflow-x-auto">
         {/* Selection & Pan — always available */}
         <IconButton
           onClick={() => setSelectedTool("select")}

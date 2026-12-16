@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { HTTP_BACKEND } from "@/config";
@@ -32,6 +32,12 @@ export default function HomePage() {
     getAuthSnapshot,
     () => false
   );
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    router.prefetch("/canvas/1");
+    fetch(`${HTTP_BACKEND}/health`).catch(() => {});
+  }, [isLoggedIn, router]);
 
   const handleNavigate = (route: Route) => {
     router.push(route === "home" ? "/" : `/${route}`);

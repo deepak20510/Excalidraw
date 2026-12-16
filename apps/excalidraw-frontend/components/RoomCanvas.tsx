@@ -1,10 +1,10 @@
 "use client";
 
 import { HTTP_BACKEND, WS_URL } from "@/config";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Canvas } from "./Canvas";
 import { useRouter } from "next/navigation";
-import { PencilLine, RefreshCw, ArrowLeft, WifiOff, AlertTriangle } from "lucide-react";
+import { RefreshCw, ArrowLeft, WifiOff, AlertTriangle } from "lucide-react";
 import { getExistingShapes } from "@/draw/http";
 import type { Shape } from "@/draw/Game";
 
@@ -40,19 +40,19 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   const [userName, setUserName] = useState("User");
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
   const [initialMemberRoles, setInitialMemberRoles] = useState<Record<string, "editor" | "viewer">>({});
-  const initialShapesPromiseRef = useRef<Promise<Shape[]> | null>(null);
-  const router = useRouter();
-
+  const [initialShapesPromise, setInitialShapesPromise] = useState<Promise<Shape[]> | undefined>(() =>
+    roomId && !Number.isNaN(Number(roomId)) ? getExistingShapes(roomId) : undefined
+  );
   const [connectAttempt, setConnectAttempt] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     if (!roomId || Number.isNaN(Number(roomId))) {
-      console.error("Invalid roomId received by RoomCanvas:", roomId);
       setConn({ status: "error", message: "Invalid room id. Please rejoin the room from the home page." });
       return;
     }
 
-    initialShapesPromiseRef.current = getExistingShapes(roomId);
+    setInitialShapesPromise(getExistingShapes(roomId));
 
     const token = localStorage.getItem("token");
     if (!token) {
@@ -109,7 +109,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
 
     const slowTimer = setTimeout(() => {
       setConn((prev) => (prev.status === "connecting" ? { status: "connecting", isSlow: true } : prev));
-    }, 7000);
+    }, 3500);
 
     let activeSocket: WebSocket | null = null;
     let reconnectTimeoutId: NodeJS.Timeout | null = null;
@@ -148,8 +148,8 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
             if (data.type === "room_unlocked") {
               setRoomInfo((prev) => (prev ? { ...prev, isLocked: false } : prev));
             }
-          } catch (error) {
-            console.error("Failed to parse websocket message:", error);
+          } catch {
+            // ignore non-JSON messages
           }
         };
 
@@ -196,58 +196,19 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
     };
   }, [roomId, router, connectAttempt]);
 
-  if (!socket) {
+  if (!roomId || Number.isNaN(Number(roomId))) {
     return (
-      <div className="w-screen h-screen flex justify-center items-center bg-[#0a0b0f] text-[#f2efe9] font-sans relative overflow-hidden select-none px-4">
-        <div className="absolute inset-0 draft-grid opacity-70 pointer-events-none" />
-
-        <div className="relative w-full max-w-md p-6 sm:p-8 draft-surface rounded-2xl flex flex-col items-center gap-5 text-center">
-          <div className="w-10 h-10 rounded-lg bg-[#3b76f6] flex items-center justify-center">
-            <PencilLine size={18} strokeWidth={1.75} className="text-white" />
-          </div>
-
-          <div>
-            <h1 className="font-serif text-3xl font-normal text-[#f2efe9] tracking-tight">
-              Joining room #{roomId}
-            </h1>
-            <p className="text-sm text-[#9ea4b3] mt-1.5">
-              {(conn.status === "error" ? conn.message : "") || "Connecting to collaboration server"}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 text-xs font-medium text-[#9ea4b3] bg-[#181b24] border border-white/[0.08] px-4 py-2 rounded-lg">
-            <div className="w-3.5 h-3.5 border-2 border-[#7eb0ff] border-t-transparent rounded-full animate-spin" />
-            <span>Establishing live channel</span>
-          </div>
-
-          {conn.status === "connecting" && conn.isSlow && (
-            <div className="w-full bg-[#181b24] border border-white/[0.08] p-3.5 rounded-xl text-left flex items-start gap-2.5 text-xs text-[#9ea4b3]">
-              <AlertTriangle size={16} strokeWidth={1.5} className="shrink-0 mt-0.5 text-[#d99b26]" />
-              <div>
-                <p className="font-medium text-[#f2efe9]">Server is waking up</p>
-                <p className="text-xs text-[#9ea4b3] mt-1 leading-5">
-                  Hosted free-tier servers spin down when idle. First connection can take 20 to 30 seconds.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center gap-3 pt-1 w-full">
-            <button
-              onClick={() => router.push("/")}
-              className="draft-control flex-1 h-10 flex items-center justify-center gap-2 px-3 bg-[#181b24] hover:bg-[#222633] border border-white/[0.08] text-[#f2efe9] text-sm font-medium cursor-pointer"
-            >
-              <ArrowLeft size={16} strokeWidth={1.5} />
-              <span>Back</span>
-            </button>
-            <button
-              onClick={() => setConnectAttempt((prev) => prev + 1)}
-              className="draft-control flex-1 h-10 flex items-center justify-center gap-2 px-3 bg-[#3b76f6] hover:bg-[#4d85f8] text-white text-sm font-medium cursor-pointer"
-            >
-              <RefreshCw size={16} strokeWidth={1.5} />
-              <span>Retry</span>
-            </button>
-          </div>
+      <div className="w-screen h-dvh flex justify-center items-center bg-[#0a0c16] text-[#f2efe9] font-sans px-4">
+        <div className="w-full max-w-md p-6 draft-surface rounded-2xl flex flex-col items-center gap-4 text-center">
+          <AlertTriangle size={20} className="text-[#d99b26]" />
+          <p className="text-sm text-[#a6adc2]">Invalid room id. Please rejoin from the home page.</p>
+          <button
+            onClick={() => router.push("/")}
+            className="draft-control h-10 px-4 flex items-center gap-2 bg-[#ffd84d] text-[#14183a] text-sm font-medium cursor-pointer"
+          >
+            <ArrowLeft size={16} strokeWidth={1.5} />
+            <span>Back to home</span>
+          </button>
         </div>
       </div>
     );
@@ -258,11 +219,30 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   const roomName = roomInfo?.slug ?? `Room #${roomId}`;
 
   return (
-    <div className="relative w-full h-full">
-      {conn.status === "reconnecting" && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-lg bg-[#11141c] border border-[#d99b26]/40 text-[#eef0f5] font-medium text-xs">
-          <WifiOff size={14} strokeWidth={1.5} className="text-[#d99b26]" />
-          <span>Reconnecting to room — canvas remains editable</span>
+    <div className="relative w-full h-dvh overflow-hidden">
+      {(conn.status === "reconnecting" || (conn.status === "connecting" && conn.isSlow) || conn.status === "error") && (
+        <div className="fixed bottom-16 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-3.5 py-2 rounded-xl draft-surface text-[#f2efe9] text-xs font-medium max-w-[calc(100vw-2rem)]">
+          {conn.status === "error" ? (
+            <AlertTriangle size={14} strokeWidth={1.5} className="text-[#e5484d] shrink-0" />
+          ) : (
+            <WifiOff size={14} strokeWidth={1.5} className="text-[#d99b26] shrink-0" />
+          )}
+          <span className="truncate">
+            {conn.status === "error"
+              ? conn.message
+              : conn.status === "reconnecting"
+              ? "Reconnecting live sync…"
+              : "Waking up live sync server…"}
+          </span>
+          {conn.status === "error" && (
+            <button
+              onClick={() => setConnectAttempt((prev) => prev + 1)}
+              className="draft-control inline-flex items-center gap-1 px-2 py-1 bg-[#ffd84d] text-[#14183a] text-xs font-medium shrink-0 cursor-pointer"
+            >
+              <RefreshCw size={12} strokeWidth={1.5} />
+              <span>Retry</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -275,7 +255,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
         isLocked={isLocked}
         roomName={roomName}
         initialMemberRoles={initialMemberRoles}
-        initialShapes={initialShapesPromiseRef.current || undefined}
+        initialShapes={initialShapesPromise}
       />
     </div>
   );

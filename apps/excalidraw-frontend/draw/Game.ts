@@ -223,13 +223,13 @@ export class Game {
   private previewShape: Shape | null = null;
   private previewPencilPoints: { x: number; y: number }[] = [];
 
-  socket: WebSocket;
+  socket: WebSocket | null;
   public initPromise: Promise<void>;
 
   constructor(
     canvas: HTMLCanvasElement,
     roomId: string,
-    socket: WebSocket,
+    socket: WebSocket | null,
     userId = "",
     userName = "User",
     initialShapes?: Shape[] | Promise<Shape[]>,
@@ -320,7 +320,9 @@ export class Game {
     this.canvas.removeEventListener("touchcancel", this.touchEndHandler);
     window.removeEventListener("keydown", this.keyDownHandler);
     window.removeEventListener("keyup", this.keyUpHandler);
-    this.socket.removeEventListener("message", this.messageListener);
+    if (this.socket) {
+      this.socket.removeEventListener("message", this.messageListener);
+    }
     if (this.minimapCanvas) {
       this.minimapCanvas.removeEventListener("mousedown", this.minimapMouseDownHandler);
       this.minimapCanvas.removeEventListener("mousemove", this.minimapMouseMoveHandler);
@@ -389,7 +391,7 @@ export class Game {
       this.triggerSelectionCallback();
 
       // Broadcast this update to other clients!
-      this.socket.send(
+      this.safeSend(
         JSON.stringify({
           type: "move_shape",
           shapeIndex: this.selectedShapeIndex,
@@ -534,7 +536,7 @@ export class Game {
   }
 
   private syncShapesToSocket() {
-    this.socket.send(
+    this.safeSend(
       JSON.stringify({
         type: "sync_shapes",
         shapes: this.existingShapes,
@@ -699,7 +701,13 @@ export class Game {
     }
   }
 
-  public updateSocket(newSocket: WebSocket) {
+  private safeSend(data: string) {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(data);
+    }
+  }
+
+  public updateSocket(newSocket: WebSocket | null) {
     if (this.socket === newSocket) return;
     if (this.socket) {
       try {
@@ -1698,7 +1706,7 @@ export class Game {
     if ((e.ctrlKey || e.metaKey) && e.key === "z" && !e.shiftKey) {
       e.preventDefault();
       this.undo();
-      this.socket.send(
+      this.safeSend(
         JSON.stringify({
           type: "undo",
           shapes: this.existingShapes,
@@ -1714,7 +1722,7 @@ export class Game {
     ) {
       e.preventDefault();
       this.redo();
-      this.socket.send(
+      this.safeSend(
         JSON.stringify({
           type: "redo",
           shapes: this.existingShapes,
@@ -1732,7 +1740,7 @@ export class Game {
       const index = this.selectedShapeIndex;
       const deletedShape = this.existingShapes[index]!;
       this.existingShapes.splice(index, 1);
-      this.socket.send(
+      this.safeSend(
         JSON.stringify({
           type: "delete_shape",
           shapeId: deletedShape?.id,
@@ -1894,7 +1902,7 @@ export class Game {
       if (this.interaction.kind === "erasing") {
         this.interaction = { kind: "erasing", erasedAny: true };
       }
-      this.socket.send(
+      this.safeSend(
         JSON.stringify({
           type: "delete_shape",
           shapeId: deletedShape?.id,
@@ -2004,7 +2012,7 @@ export class Game {
         const shape = this.existingShapes[this.selectedShapeIndex]!;
         const now = Date.now();
         shape.updatedAt = now;
-        this.socket.send(
+        this.safeSend(
           JSON.stringify({
             type: "move_shape",
             shapeIndex: this.selectedShapeIndex,
@@ -2112,7 +2120,7 @@ export class Game {
     this.existingShapes.push(shape);
     this.pushHistory();
 
-    this.socket.send(
+    this.safeSend(
       JSON.stringify({
         type: "chat",
         message: JSON.stringify({ shape }),
@@ -2130,9 +2138,9 @@ export class Game {
   private broadcastCursor(screenX: number, screenY: number) {
     const now = Date.now();
     if (now - this.lastCursorBroadcast < this.CURSOR_THROTTLE_MS) return;
-    if (this.socket.readyState !== WebSocket.OPEN) return;
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
     this.lastCursorBroadcast = now;
-    this.socket.send(
+    this.safeSend(
       JSON.stringify({
         type: "cursor",
         userId: this.userId,
@@ -2352,7 +2360,7 @@ export class Game {
         this.existingShapes.push(newShape);
         this.pushHistory();
 
-        this.socket.send(
+        this.safeSend(
           JSON.stringify({
             type: "chat",
             message: JSON.stringify({ shape: newShape }),

@@ -104,7 +104,7 @@
  .sk-nav a{display:none}.sk-nav{gap:14px}
  .sk-field{position:relative;inset:auto;height:320px;flex:none}
  .sk-copy{margin:0}.sk-morph{align-self:center}
- .sk-track{flex-direction:column;width:auto}.sk-track li{width:auto}
+ .sk-track{flex-direction:column;width:100%}.sk-track li{width:100%}
  .sk-auth{grid-template-columns:1fr}.sk-stage svg{max-height:340px}
 }
 @media (max-width:480px){.sk .sk-nav{gap:10px;font-size:.85rem}.sk .sk-nav .sk-btn{padding:8px 12px}.sk .sk-nav .sk-logo{font-size:1.05rem}}

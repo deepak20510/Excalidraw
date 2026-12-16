@@ -83,7 +83,9 @@ export const CollaborationPanel = memo(function CollaborationPanel({
   onSendPermissionRequest,
   hasRequestedPermission = false,
 }: CollaborationPanelProps) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -100,7 +102,7 @@ export const CollaborationPanel = memo(function CollaborationPanel({
   const myRole = memberRoles[currentUserId] ?? "editor";
 
   return (
-    <div className="fixed top-4 right-4 z-50 w-72 max-w-[calc(100vw-2rem)]">
+    <div className="fixed top-[4.5rem] sm:top-4 right-2 sm:right-4 z-50 w-72 max-w-[calc(100vw-1rem)]">
       <div className="draft-surface rounded-2xl overflow-hidden">
         {/* Top bar */}
         <button
