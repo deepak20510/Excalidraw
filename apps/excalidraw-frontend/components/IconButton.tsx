@@ -49,7 +49,7 @@ export function IconButton({
       </button>
 
       {tooltipText && (
-        <div className="absolute top-full mt-2.5 hidden group-hover/tool:flex flex-col items-center pointer-events-none z-50">
+        <div className="absolute top-full mt-2.5 hidden md:group-hover/tool:flex flex-col items-center pointer-events-none z-50">
           <div className="w-2 h-2 -mb-1 bg-[#111426] border-l border-t border-white/[0.14] transform rotate-45" />
           <div className="px-2.5 py-1 rounded-xl bg-[#111426] border border-white/[0.14] shadow-[3px_3px_0_rgba(3,5,16,0.85)] text-xs font-normal text-[#f2efe9] whitespace-nowrap flex items-center gap-2">
             <span>{label || title}</span>

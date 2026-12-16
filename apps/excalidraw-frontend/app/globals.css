@@ -31,8 +31,10 @@
   --font-mono: var(--font-mono), "Cascadia Code", Consolas, monospace;
 }
 
-* {
-  border-color: var(--studio-line);
+@layer base {
+  * {
+    border-color: var(--studio-line);
+  }
 }
 
 html {

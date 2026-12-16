@@ -887,7 +887,7 @@ const Topbar = memo(function Topbar({
 }) {
   return (
     <div className="fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1rem)]">
-      <div className="flex items-center gap-1 p-1.5 rounded-2xl draft-surface overflow-x-auto">
+      <div className="flex items-center gap-1 p-1.5 rounded-2xl draft-surface overflow-x-auto md:overflow-visible">
         {/* Selection & Pan — always available */}
         <IconButton
           onClick={() => setSelectedTool("select")}
