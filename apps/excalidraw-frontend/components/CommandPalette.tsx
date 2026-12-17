@@ -223,7 +223,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] bg-black/70 px-4"
+      className="fixed inset-0 z-[100] flex items-start justify-center pt-[8dvh] sm:pt-[15dvh] bg-black/70 px-3 sm:px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -246,7 +246,7 @@ export function CommandPalette({
         </div>
 
         {/* Results */}
-        <div ref={listRef} className="max-h-96 overflow-y-auto py-2">
+        <div ref={listRef} className="max-h-[60dvh] sm:max-h-96 overflow-y-auto py-2">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-[#7a8296] text-sm">
               No commands found

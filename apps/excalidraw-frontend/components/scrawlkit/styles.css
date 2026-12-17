@@ -55,7 +55,7 @@
 .sk-switch{display:inline-flex;margin:26px 0;border:2px solid var(--ink);border-radius:99px;padding:4px}
 .sk .sk-switch button{padding:7px 18px;border-radius:99px}
 .sk .sk-switch button[aria-pressed=true]{background:var(--ink);color:#fff}
-.sk-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
+.sk-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:24px}
 .sk-plans article{display:flex;flex-direction:column;gap:18px;padding:30px;background:#fff;border:2px solid var(--ink);border-radius:20px}
 .sk-plans article.is-main{background:var(--sun);box-shadow:9px 9px 0 var(--ink)}
 .sk-price{font:800 3.4rem/1 "Bricolage Grotesque",sans-serif}
@@ -102,10 +102,16 @@
 .sk-room-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 @media (max-width:899px){
  .sk-nav a{display:none}.sk-nav{gap:14px}
- .sk-field{position:relative;inset:auto;height:320px;flex:none}
+ .sk-field{position:relative;inset:auto;height:300px;flex:none}
  .sk-copy{margin:0}.sk-morph{align-self:center}
+ .sk-section{padding:72px 20px}
  .sk-track{flex-direction:column;width:100%}.sk-track li{width:100%}
- .sk-auth{grid-template-columns:1fr}.sk-stage svg{max-height:340px}
+ .sk-auth{grid-template-columns:1fr}.sk-stage{padding:16px}.sk-stage svg{max-height:260px}
 }
-@media (max-width:480px){.sk .sk-nav{gap:10px;font-size:.85rem}.sk .sk-nav .sk-btn{padding:8px 12px}.sk .sk-nav .sk-logo{font-size:1.05rem}}
+@media (max-width:480px){
+ .sk .sk-nav{gap:10px;font-size:.85rem}.sk .sk-nav .sk-btn{padding:8px 12px}.sk .sk-nav .sk-logo{font-size:1.05rem}
+ .sk-actions{width:100%}.sk-actions .sk-btn{flex:1 1 auto;text-align:center}
+ .sk-board{box-shadow:6px 6px 0 var(--ink);border-radius:16px}.sk .sk-toolbar button{width:34px;height:34px}
+ .sk-room-card{padding:20px;box-shadow:6px 6px 0 var(--ink)}
+}
 @media (prefers-reduced-motion:reduce){.sk *{transition:none!important}}

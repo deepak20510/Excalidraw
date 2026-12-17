@@ -423,20 +423,20 @@ export function Canvas({
 
       {/* View-Only / Locked overlay banner */}
       {!canDraw && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 draft-surface border-[#e5484d]/40 text-[#f2efe9] text-xs font-medium px-4 py-2 rounded-xl">
-          <Lock size={14} strokeWidth={1.5} className="text-[#e5484d]" />
-          <span>
+        <div className="fixed bottom-16 sm:bottom-auto sm:top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 sm:gap-3 draft-surface border-[#e5484d]/40 text-[#f2efe9] text-xs font-medium px-3.5 sm:px-4 py-2 rounded-xl max-w-[calc(100vw-1rem)]">
+          <Lock size={14} strokeWidth={1.5} className="text-[#e5484d] shrink-0" />
+          <span className="truncate">
             {permission === "locked_viewer"
-              ? "Canvas is locked by admin — read-only mode"
+              ? "Canvas is locked — read-only"
               : "Viewer mode"}
           </span>
           {!isAdmin && (
             <button
               onClick={handleSendPermissionRequest}
               disabled={permission === "viewer_requested"}
-              className="draft-control bg-[#ffd84d] hover:bg-[#ffe170] text-[#14183a] text-xs px-2.5 py-1 rounded-lg font-medium disabled:opacity-50 cursor-pointer"
+              className="draft-control bg-[#ffd84d] hover:bg-[#ffe170] text-[#14183a] text-xs px-2.5 py-1 rounded-lg font-medium disabled:opacity-50 cursor-pointer shrink-0"
             >
-              {permission === "viewer_requested" ? "Request pending" : "Ask for permission"}
+              {permission === "viewer_requested" ? "Pending" : "Ask access"}
             </button>
           )}
         </div>
@@ -567,9 +567,9 @@ export function Canvas({
         onCreateRoom={handleCreateRoom}
       />
 
-      {/* Left-Side Properties Panel */}
+      {/* Properties Panel (bottom sheet on mobile, left dock on sm+) */}
       {selectedShape && canDraw && (
-        <div className="fixed left-2 sm:left-4 top-[4.5rem] sm:top-20 w-[calc(100vw-1rem)] sm:w-72 max-h-[calc(100dvh-9.5rem)] sm:max-h-[calc(100vh-6rem)] overflow-y-auto draft-surface rounded-2xl p-4 text-[#f2efe9] z-40 flex flex-col gap-4">
+        <div className="fixed bottom-16 left-2 right-2 sm:bottom-auto sm:right-auto sm:left-4 sm:top-20 sm:w-72 max-h-[46dvh] sm:max-h-[calc(100dvh-6rem)] overflow-y-auto draft-surface rounded-2xl p-3.5 sm:p-4 text-[#f2efe9] z-40 flex flex-col gap-3.5 sm:gap-4">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/[0.12] pb-3">
             <div className="flex items-center gap-2">
