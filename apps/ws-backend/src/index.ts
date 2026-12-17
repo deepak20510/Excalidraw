@@ -54,7 +54,7 @@ interface User {
 }
 
 const users: User[] = [];
-// Fast O(1) set lookup for broadcasting per room
+// Room membership sets for broadcasting to connected users.
 const roomUsersMap = new Map<string, Set<User>>();
 
 // In-memory presence: roomId -> Map<userId, { name, userId }>
@@ -63,7 +63,7 @@ const roomPresence = new Map<string, Map<string, { userId: string; name: string 
 // Operational Transform / Conflict Resolution (Last-Write-Wins with timestamps)
 const roomShapeTimestamps = new Map<number, Map<string | number, number>>();
 
-// In-memory caches for high-throughput zero-latency operations
+// In-memory caches for room and user metadata.
 const roomIdCache = new Map<string | number, { id: number; timestamp: number }>();
 const roomInfoCache = new Map<
   number,
@@ -207,7 +207,7 @@ async function getRoomInfo(
   }
 }
 
-/** Check if a user has permission to draw in a room using fast in-memory checks */
+/** Check whether a user can draw in a room. */
 async function canUserDraw(roomId: number, userId: string): Promise<{ canDraw: boolean; reason?: string }> {
   const info = await getRoomInfo(roomId);
   if (!info) return { canDraw: false, reason: "Room not found" };
@@ -353,7 +353,7 @@ wss.on("connection", async function connection(ws, request) {
     return;
   }
 
-  // Fast user name resolution
+  // Cache resolved display names by user ID.
   let userName = userNameCache.get(userId) || "User";
   if (!userNameCache.has(userId)) {
     try {
@@ -499,7 +499,7 @@ wss.on("connection", async function connection(ws, request) {
           return;
         }
 
-        // Fast asynchronous single-row DB save (does not block or lock table)
+        // Persist the shape and return its database ID to the sender.
         PrismaClient.shape
           .create({
             data: {
@@ -525,7 +525,7 @@ wss.on("connection", async function connection(ws, request) {
           })
           .catch((err) => console.error("Shape create error:", err));
 
-        // Fast broadcast to room users
+        // Broadcast the update to room members.
         const roomUsers = roomUsersMap.get(String(roomId));
         if (roomUsers) {
           const chatMsg = JSON.stringify({
@@ -583,7 +583,7 @@ wss.on("connection", async function connection(ws, request) {
           return;
         }
 
-        // Surgical single-shape DB update if shape ID exists (99.9% faster than wipe)
+        // Update the row directly when the shape has a database ID.
         if (shape && shape.id) {
           const { type, style, id, ...shapeData } = shape;
           PrismaClient.shape
@@ -601,7 +601,7 @@ wss.on("connection", async function connection(ws, request) {
           queueSmartShapeSync(roomId, userId!, parsedData.shapes);
         }
 
-        // Fast pre-serialized broadcast to peers
+        // Broadcast the pre-serialized update to room members.
         const roomUsers = roomUsersMap.get(String(roomId));
         if (roomUsers) {
           const moveMsg = JSON.stringify({

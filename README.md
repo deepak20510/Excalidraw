@@ -7,7 +7,7 @@
 **A real-time collaborative infinite canvas — built for teams who think visually.**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%20ORM-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Turborepo](https://img.shields.io/badge/Turborepo-Monorepo-EF4444?style=flat-square&logo=turborepo&logoColor=white)](https://turbo.build/)
@@ -45,13 +45,13 @@
 - Full **touch support** including multi-touch pinch-zoom
 
 ### ⏱️ History & Layer Management
-- Unlimited **Undo / Redo** with a full history stack (synced across collaborators)
+- **Undo / Redo** with up to 100 snapshots (synced across collaborators)
 - **Bring to Front / Send to Back / Bring Forward / Send Backward** layering commands
 - **Select & Drag** shapes to reposition them; style edits broadcast to peers immediately
 
 ### 🔒 Authentication & Security
 - JWT-based auth (7-day tokens) with bcrypt password hashing
-- **Rate limiting** — 100 req / 15 min globally, 10 req / 15 min on `/signup`
+- **Rate limiting** — 2,000 req / 15 min globally, 10 req / 15 min on `/signup`
 - WebSocket connections are closed instantly on invalid/missing tokens
 
 ---
@@ -63,7 +63,7 @@ This is a **pnpm + Turborepo monorepo** with three independently deployable serv
 ```
 draw-app/
 ├── apps/
-│   ├── excalidraw-frontend/   # Next.js 15 App Router (port 3000)
+│   ├── excalidraw-frontend/   # Next.js 16 App Router (port 3002)
 │   ├── http-backend/          # Express REST API (port 3001)
 │   └── ws-backend/            # Node.js WebSocket server (port 8082)
 └── packages/
@@ -282,7 +282,7 @@ The project is configured for deployment across multiple platforms:
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 15, React 19, TypeScript, Tailwind CSS |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS |
 | Drawing Engine | HTML5 Canvas API, Rough.js |
 | HTTP Backend | Express.js, JWT, bcryptjs, express-rate-limit |
 | WebSocket Backend | `ws` library, Node.js HTTP server |

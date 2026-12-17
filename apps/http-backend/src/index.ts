@@ -115,7 +115,7 @@ const chatsLimiter = rateLimit({
   message: { success: false, message: "Shape sync rate limit exceeded, backing off." },
 });
 
-// ── In-Memory Fast Caches for Repeat Requests ─────────────────────────────────
+// ── Short-lived in-memory caches ──────────────────────────────────────────────
 interface CacheEntry<T> {
   data: T;
   etag: string;
@@ -144,7 +144,6 @@ export function invalidateRoomShapesCache(roomId: number) {
 app.get("/health", async (_req, res) => {
   let dbStatus = "unknown";
   try {
-    // Fast database query test
     await PrismaClient.$queryRaw`SELECT 1`;
     dbStatus = "connected";
   } catch (err: any) {
@@ -539,7 +538,7 @@ app.patch("/room/:roomId/lock", middleware, async (req, res) => {
   }
 });
 
-// ── Optimized Shape Sync with ETag Caching & Pagination ──────────────────────
+// ── Paginated shape reads with ETag caching ───────────────────────────────────
 app.get("/chats/:roomId", chatsLimiter, async (req, res) => {
   const roomId = Number(req.params.roomId);
   if (Number.isNaN(roomId)) {
@@ -570,7 +569,6 @@ app.get("/chats/:roomId", chatsLimiter, async (req, res) => {
   }
 
   try {
-    // Fast query leveraging composite index [roomId, id]
     const shapes = await PrismaClient.shape.findMany({
       where: { roomId },
       select: {
@@ -615,7 +613,6 @@ app.get("/chats/:roomId", chatsLimiter, async (req, res) => {
       })),
     };
 
-    // Cache the response
     shapesCache.set(roomId, {
       data: responsePayload,
       etag,

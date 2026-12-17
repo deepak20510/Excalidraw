@@ -201,7 +201,7 @@ export class Game {
   private userId: string;
   private userName: string;
 
-  // High performance Dual-Layer rAF render loop + RoughJS drawable caching
+  // Two-layer canvas rendering with cached RoughJS drawables
   private isRenderRequested = false;
   private isOverlayRenderRequested = false;
   private overlayCanvas: HTMLCanvasElement | null = null;
@@ -582,7 +582,7 @@ export class Game {
             this.remoteCursors.delete(key);
           }
         });
-        // Fast 60fps overlay update without redrawing static shapes
+        // Redraw the overlay without redrawing static shapes.
         if (this.overlayCanvas) {
           this.requestOverlayRender();
         } else {
@@ -1406,7 +1406,7 @@ export class Game {
     }
   }
 
-  /** Ultra high performance overlay rendering for 60+ FPS preview & cursors */
+  /** Draw the preview and remote cursors on the overlay canvas. */
   public renderOverlay() {
     if (!this.overlayCtx || !this.overlayCanvas) return;
     const ctx = this.overlayCtx;
