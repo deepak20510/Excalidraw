@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "fast-anything": {
+      "commit": "77167b987b3c7a76488c108a3254a2ec99c476f5",
+      "computedHash": "7eb52ff899c988eca7691dd6ad5912fa65f1b1ddea38443632f126baa57893d3",
+      "skillPath": "skills/fast-anything/SKILL.md",
+      "source": "EL4CTEO/fast-anything",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
